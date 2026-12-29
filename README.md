@@ -43,9 +43,9 @@ The production server listens on port `4321`. The image uses a multi-stage build
 
 ## Data notes
 
-- Atomic masses in brackets are the mass numbers of the longest-lived isotopes.
-- Physical state is shown at approximately 20 °C; it is marked as unknown for recently synthesized superheavy elements whose bulk properties have not been measured.
-- Context entries distinguish natural occurrence from occurrence as a free/native element. Technetium, promethium, neptunium, plutonium, and americium are described as trace natural products where applicable; elements 104–118 are marked as laboratory-only.
+- Standard atomic weights follow IUPAC/CIAAW evaluations ([2021 Technical Report](https://doi.org/10.1515/pac-2019-0603) interval conventions and [2024 revisions for Zr, Gd, and Lu](https://iupac.org/standard-atomic-weights-of-three-technology-critical-elements-revised/)); numbers in brackets are the mass numbers of the longest-lived confirmed isotopes per [NUBASE2020](https://doi.org/10.1088/1674-1137/abddae).
+- Physical state is shown at 20 °C and 1 atm; it is marked as unknown for elements whose bulk condensed-phase state has never been experimentally measured (At, Fr, Fm–Lr, and Rf–Og).
+- Context entries distinguish natural occurrence from occurrence as a free/native element, including radiolytic traces (such as occluded F₂ in antozonite) and trace natural nuclear products (Tc, Pm, Np, Pu, Am); elements 104–118 are marked as laboratory-only, with experimental single-atom chemistry and relativistic predictions cited directly from primary papers.
 - Context claims are maintained as an English semantic master with independent Swedish and Greek translations. Each field carries source identifiers and every record has a review date.
-- Source links favor IUPAC, PubChem, USGS, NIH, CDC/ATSDR, and U.S. Department of Energy material, with the Royal Society of Chemistry used as a corroborating element reference.
+- Source links favor IUPAC/CIAAW, NUBASE2020, peer-reviewed primary research papers (via DOI), PubChem, USGS, NIH, CDC/ATSDR, and U.S. Department of Energy material, with the Royal Society of Chemistry used as a corroborating element reference.
 - The app has no runtime API dependency, so the table remains available offline and in self-hosted environments.

@@ -65,10 +65,10 @@ const initial = elements.find((element) => element.number === 6)!
         <p class="element-fact" id="inspector-fact">{initial.fact}</p>
       </div>
       <dl class="inspector-stats">
-        <div><dt id="atomic-mass-label">Atomic mass</dt><dd id="inspector-mass">{initial.mass}</dd></div>
+        <div><dt id="atomic-mass-label">Atomic weight</dt><dd id="inspector-mass">{initial.mass}</dd></div>
         <div><dt id="group-label">Group</dt><dd id="inspector-group">{initial.group ?? '—'}</dd></div>
         <div><dt id="period-label">Period</dt><dd id="inspector-period">{initial.period}</dd></div>
-        <div><dt id="phase-label">At 20 °C</dt><dd id="inspector-phase">{initial.phase}</dd></div>
+        <div><dt id="phase-label">At 20 °C, 1 atm</dt><dd id="inspector-phase">{initial.phase}</dd></div>
       </dl>
     </section>
 
@@ -121,7 +121,7 @@ const initial = elements.find((element) => element.number === 6)!
     </nav>
 
     <footer>
-      <p id="bracket-note">Atomic masses in brackets refer to the mass number of the longest-lived isotope.</p>
+      <p id="bracket-note">Standard atomic weights follow IUPAC/CIAAW (conventional values are shown for elements with natural isotopic intervals). Numbers in brackets are mass numbers of the longest-lived confirmed isotope (NUBASE2020).</p>
       <p><span id="built-for">Built for curious minds</span> <span aria-hidden="true">●</span> 2026</p>
     </footer>
   </main>
