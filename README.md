@@ -6,6 +6,10 @@ The interface is available in English, Swedish, and Greek. A visitor's language 
 
 Hovering or focusing an element previews it in the inspector. Clicking an element locks that selection so later pointer movement cannot replace it; clicking a different element moves the lock.
 
+On phones and tablets, the whole table fits the screen width. Tap a symbol to inspect it, then use the arrows to step through the matching elements. **List view** offers larger tap targets and opens an element’s details directly. Searching switches to the list until you clear the search. The sliders button opens the filters for the current color mode.
+
+The compact inspector draws electron shells from the stored electron configuration, including predicted configurations where indicated in the physical properties. The diagram shows electron counts per shell, with spacing chosen for readability.
+
 ## Local development
 
 Requires Node.js 22 or later.
