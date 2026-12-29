@@ -4,10 +4,17 @@ import type { CrystalStructure, ElementDensity, MagneticOrder } from './element-
 export type Language = 'en' | 'sv' | 'el'
 
 interface UiStrings {
+  heading: string
+  listView: string
+  tableView: string
+  previousElement: string
+  nextElement: string
+  noMatches: string
   pageTitle: string
   description: string
   language: string
   searchLabel: string
+  shortSearch: string
   searchPlaceholder: string
   currentElement: string
   lockedElement: string
@@ -18,10 +25,8 @@ interface UiStrings {
   phases: Record<ElementData['phase'], string>
   lanthanides: string
   actinides: string
-  swipe: string
   tableControls: string
   selectedDetails: string
-  scrollableTable: string
   filterElements: string
   showAll: string
   bracketNote: string
@@ -69,10 +74,17 @@ export const languageLabels: Record<Language, string> = {
 
 export const ui: Record<Language, UiStrings> = {
   en: {
+    heading: 'Periodic Table',
+    listView: 'List view',
+    tableView: 'Table view',
+    previousElement: 'Previous element',
+    nextElement: 'Next element',
+    noMatches: 'No matching elements',
     pageTitle: 'Periodic Table — Explore the Elements',
     description: 'An interactive, neo-brutalist periodic table with essential facts for all 118 chemical elements.',
     language: 'Language',
     searchLabel: 'Search elements',
+    shortSearch: 'Search elements',
     searchPlaceholder: 'Search name, symbol, or number…',
     currentElement: 'CURRENT ELEMENT',
     lockedElement: 'LOCKED ELEMENT',
@@ -83,10 +95,8 @@ export const ui: Record<Language, UiStrings> = {
     phases: { Solid: 'Solid', Liquid: 'Liquid', Gas: 'Gas', Unknown: 'Unknown' },
     lanthanides: 'Lanthanides',
     actinides: 'Actinides',
-    swipe: 'Swipe to explore the full table',
     tableControls: 'Table controls',
     selectedDetails: 'Selected element details',
-    scrollableTable: 'Scrollable periodic table',
     filterElements: 'Filter elements by category',
     showAll: 'Show all',
     bracketNote:
@@ -128,10 +138,17 @@ export const ui: Record<Language, UiStrings> = {
     cosmicModelNote: 'Approximate solar-system nucleosynthesis shares from astrophysical models (Johnson 2019; Kobayashi et al. 2020).',
   },
   sv: {
+    heading: 'Periodiska systemet',
+    listView: 'Listvy',
+    tableView: 'Tabellvy',
+    previousElement: 'Föregående grundämne',
+    nextElement: 'Nästa grundämne',
+    noMatches: 'Inga matchande grundämnen',
     pageTitle: 'Periodiska systemet — Utforska grundämnena',
     description: 'Ett interaktivt periodiskt system med grundläggande fakta om alla 118 grundämnen.',
     language: 'Språk',
     searchLabel: 'Sök bland grundämnen',
+    shortSearch: 'Sök grundämne',
     searchPlaceholder: 'Sök efter namn, symbol eller atomnummer…',
     currentElement: 'AKTUELLT GRUNDÄMNE',
     lockedElement: 'LÅST GRUNDÄMNE',
@@ -142,10 +159,8 @@ export const ui: Record<Language, UiStrings> = {
     phases: { Solid: 'Fast', Liquid: 'Flytande', Gas: 'Gas', Unknown: 'Okänt' },
     lanthanides: 'Lantanoider',
     actinides: 'Aktinoider',
-    swipe: 'Svep för att utforska hela tabellen',
     tableControls: 'Tabellverktyg',
     selectedDetails: 'Information om valt grundämne',
-    scrollableTable: 'Rullningsbart periodiskt system',
     filterElements: 'Filtrera grundämnen efter kategori',
     showAll: 'Visa alla',
     bracketNote:
@@ -187,10 +202,17 @@ export const ui: Record<Language, UiStrings> = {
     cosmicModelNote: 'Ungefärliga andelar i solsystemet enligt astrofysikaliska nukleosyntesmodeller (Johnson 2019; Kobayashi m.fl. 2020).',
   },
   el: {
+    heading: 'Περιοδικός πίνακας',
+    listView: 'Λίστα',
+    tableView: 'Πίνακας',
+    previousElement: 'Προηγούμενο στοιχείο',
+    nextElement: 'Επόμενο στοιχείο',
+    noMatches: 'Δεν βρέθηκαν στοιχεία',
     pageTitle: 'Περιοδικός πίνακας — Εξερεύνησε τα στοιχεία',
     description: 'Ένας διαδραστικός περιοδικός πίνακας με βασικές πληροφορίες για τα 118 χημικά στοιχεία.',
     language: 'Γλώσσα',
     searchLabel: 'Αναζήτηση στοιχείων',
+    shortSearch: 'Αναζήτηση',
     searchPlaceholder: 'Αναζήτηση με όνομα, σύμβολο ή ατομικό αριθμό…',
     currentElement: 'ΤΡΕΧΟΝ ΣΤΟΙΧΕΙΟ',
     lockedElement: 'ΚΛΕΙΔΩΜΕΝΟ ΣΤΟΙΧΕΙΟ',
@@ -201,10 +223,8 @@ export const ui: Record<Language, UiStrings> = {
     phases: { Solid: 'Στερεό', Liquid: 'Υγρό', Gas: 'Αέριο', Unknown: 'Άγνωστο' },
     lanthanides: 'Λανθανίδες',
     actinides: 'Ακτινίδες',
-    swipe: 'Σύρετε για να εξερευνήσετε ολόκληρο τον πίνακα',
     tableControls: 'Εργαλεία πίνακα',
     selectedDetails: 'Στοιχεία επιλεγμένου χημικού στοιχείου',
-    scrollableTable: 'Κυλιόμενος περιοδικός πίνακας',
     filterElements: 'Φιλτράρισμα στοιχείων ανά κατηγορία',
     showAll: 'Εμφάνιση όλων',
     bracketNote:

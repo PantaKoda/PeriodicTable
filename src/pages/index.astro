@@ -1,5 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro'
+import Icon from '../components/Icon.astro'
+import ElectronShells from '../components/ElectronShells.astro'
 import { categoryLabels, elements, type Category } from '../data/elements'
 import '../data/element-context'
 import '../data/element-physics'
@@ -9,8 +11,10 @@ import {
   cosmicOriginOrder,
   elementCosmicOriginByNumber,
 } from '../data/cosmic-origins'
-import { languageLabels } from '../data/i18n'
+import { languageLabels, ui } from '../data/i18n'
+import '@fontsource-variable/inter-tight'
 import '../styles/global.css'
+import '../styles/mobile.css'
 
 const categories = Object.entries(categoryLabels) as [Category, string][]
 const initial = elements.find((element) => element.number === 6)!
@@ -21,20 +25,54 @@ const initial = elements.find((element) => element.number === 6)!
   description="An interactive, neo-brutalist periodic table with essential facts for all 118 chemical elements."
 >
   <main class="page-shell">
+    <header class="mobile-header">
+      <svg class="atom-mark" aria-hidden="true" width="44" height="44" viewBox="0 0 48 48" stroke="currentColor" stroke-width="2.5" fill="none">
+        <ellipse cx="24" cy="24" rx="9" ry="22" transform="rotate(15 24 24)" />
+        <ellipse cx="24" cy="24" rx="9" ry="22" transform="rotate(75 24 24)" />
+        <ellipse cx="24" cy="24" rx="9" ry="22" transform="rotate(135 24 24)" />
+        <circle cx="24" cy="24" r="6" fill="var(--transition-metal)" />
+        <circle cx="41" cy="16" r="3.5" fill="var(--alkali-metal)" />
+        <circle cx="14" cy="38" r="3.5" fill="var(--reactive-nonmetal)" />
+      </svg>
+      <h1 id="page-heading">{ui.en.heading}</h1>
+      <label class="mobile-language">
+        <Icon name="globe" />
+        <span aria-hidden="true" id="language-code">EN</span>
+        <Icon name="down" />
+        <select id="mobile-language" aria-label={ui.en.language}>
+          {Object.entries(languageLabels).map(([code, label]) => <option value={code} lang={code}>{label}</option>)}
+        </select>
+      </label>
+    </header>
     <section class="controls" aria-label="Table controls" id="table-controls">
       <label class="search-box">
-        <span class="search-icon" aria-hidden="true">⌕</span>
+        <span class="search-icon"><Icon name="search" /></span>
         <span class="sr-only" id="search-label">Search elements</span>
         <input id="element-search" type="search" aria-label="Search elements" placeholder="Search name, symbol, or number…" autocomplete="off" />
         <span id="search-count" aria-live="polite">118</span>
       </label>
+      <button type="button" class="filter-toggle" id="filter-toggle" aria-label={ui.en.filterElements}
+        aria-expanded="false" aria-controls="legends">
+        <Icon name="filter" />
+      </button>
       <div class="control-actions">
         <div class="view-switcher" role="group" aria-label="Table view" id="view-switcher">
           <button type="button" class="view-button" data-view="categories" aria-pressed="true" id="view-categories-btn">
-            Categories
+            <svg aria-hidden="true" viewBox="0 0 20 20" width="20" height="20" stroke="currentColor" stroke-width="1.7">
+              <rect x="1" y="1" width="7" height="7" rx="1.5" fill="var(--alkali-metal)" />
+              <rect x="12" y="1" width="7" height="7" rx="1.5" fill="var(--reactive-nonmetal)" />
+              <rect x="1" y="12" width="7" height="7" rx="1.5" fill="var(--metalloid)" />
+              <rect x="12" y="12" width="7" height="7" rx="1.5" fill="var(--halogen)" />
+            </svg>
+            <span id="view-categories-label">Categories</span>
           </button>
           <button type="button" class="view-button" data-view="cosmic" aria-pressed="false" id="view-cosmic-btn">
-            <span aria-hidden="true">★</span> <span id="view-cosmic-label">Cosmic origins</span>
+            <svg aria-hidden="true" viewBox="0 0 26 26" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="13" cy="13" r="8" fill="var(--halogen)" />
+              <path d="M5 13C-5 25 25 10 24 6Q23 4 19 6" stroke-linecap="round" />
+              <path d="M5 1v6M2 4h6m13 14v6m-3-3h6" stroke-width="1.6" />
+            </svg>
+            <span id="view-cosmic-label">Cosmic origins</span>
           </button>
         </div>
         <div class="language-switcher" role="group" aria-label="Language" id="language-switcher">
@@ -54,6 +92,10 @@ const initial = elements.find((element) => element.number === 6)!
       </div>
     </section>
 
+    <button type="button" id="active-filter" class="active-filter" hidden>
+      <span class="legend-swatch"></span><span id="active-filter-label"></span><Icon name="close" />
+    </button>
+
     <section class="element-inspector" aria-live="polite" aria-label="Selected element details" id="element-inspector">
       <div class:list={['inspector-symbol', `category-${initial.category}`]} id="inspector-symbol">
         <span id="inspector-number">{initial.number}</span>
@@ -69,13 +111,18 @@ const initial = elements.find((element) => element.number === 6)!
             <span class:list={['category-chip', `category-${initial.category}`]} id="inspector-category">
               {categoryLabels[initial.category]}
             </span>
-            <button class="details-button" id="open-details" type="button">
-              <span id="more-details-label">More details</span> <span aria-hidden="true">→</span>
-            </button>
+            <div class="element-actions">
+              <button type="button" id="previous-element" aria-label={ui.en.previousElement}><Icon name="left" /></button>
+              <button class="details-button" id="open-details" type="button" aria-haspopup="dialog">
+                <span id="more-details-label">More details</span> <Icon name="more" />
+              </button>
+              <button type="button" id="next-element" aria-label={ui.en.nextElement}><Icon name="right" /></button>
+            </div>
           </div>
         </div>
         <p class="element-fact" id="inspector-fact">{initial.fact}</p>
       </div>
+      <ElectronShells />
       <dl class="inspector-stats">
         <div><dt id="atomic-mass-label">Atomic weight</dt><dd id="inspector-mass">{initial.mass}</dd></div>
         <div><dt id="group-label">Group</dt><dd id="inspector-group">{initial.group ?? '—'}</dd></div>
@@ -84,8 +131,11 @@ const initial = elements.find((element) => element.number === 6)!
       </dl>
     </section>
 
-    <div class="table-scroll" tabindex="0" aria-label="Scrollable periodic table" id="table-scroll">
+    <section class="table-scroll" aria-label={ui.en.heading} id="table-scroll">
       <div class="periodic-table" id="periodic-table">
+        <button type="button" class="layout-toggle" id="layout-toggle" aria-controls="periodic-table">
+          <Icon name="list" /><Icon name="table" /><span id="layout-label">{ui.en.listView}</span>
+        </button>
         <div class="series-label lanthanide-label" aria-hidden="true"><span>57–71</span><span id="lanthanides-label">Lanthanides</span></div>
         <div class="series-label actinide-label" aria-hidden="true"><span>89–103</span><span id="actinides-label">Actinides</span></div>
         <div class="series-marker lanthanide-marker" aria-hidden="true"><strong>57–71</strong><small>La–Lu</small></div>
@@ -123,35 +173,40 @@ const initial = elements.find((element) => element.number === 6)!
           )
         })}
       </div>
-    </div>
-    <p class="scroll-note" aria-hidden="true">← <span id="swipe-label">Swipe to explore the full table</span> →</p>
-
-    <nav class="legend" aria-label="Filter elements by category" id="category-legend">
-      {categories.map(([category, label]) => (
-        <button type="button" class="legend-item" data-filter={category} aria-pressed="false">
-          <span class:list={['legend-swatch', `category-${category}`]}></span><span class="legend-label">{label}</span>
-        </button>
-      ))}
-      <button type="button" class="legend-clear" id="clear-filter" hidden>Show all</button>
-    </nav>
-
-    <section class="legend cosmic-legend" aria-label="Filter elements by cosmic origin" id="cosmic-legend" hidden>
-      <div class="cosmic-legend-items">
-        {cosmicOriginOrder.map((originId) => {
-          const meta = cosmicOriginMeta[originId]
-          return (
-            <button type="button" class="legend-item" data-cosmic-filter={originId} aria-pressed="false">
-              <span class="legend-swatch" style={`--category-color:${meta.color}`}></span>
-              <span class="legend-label">{meta.label.en}</span>
-            </button>
-          )
-        })}
-        <button type="button" class="legend-clear" id="clear-cosmic-filter" hidden>Show all</button>
+      <div class="empty-state" hidden>
+        <p role="status" id="no-matches">{ui.en.noMatches}</p>
+        <button type="button" id="reset-search">{ui.en.showAll}</button>
       </div>
-      <p class="cosmic-legend-note" id="cosmic-legend-note">
-        Approximate solar-system element origins (Johnson 2019; Kobayashi et al. 2020). Select a star type to shine the elements it forged.
-      </p>
     </section>
+
+    <div id="legends">
+      <nav class="legend" aria-label="Filter elements by category" id="category-legend">
+        {categories.map(([category, label]) => (
+          <button type="button" class="legend-item" data-filter={category} aria-pressed="false">
+            <span class:list={['legend-swatch', `category-${category}`]}></span><span class="legend-label">{label}</span>
+          </button>
+        ))}
+        <button type="button" class="legend-clear" id="clear-filter" hidden>Show all</button>
+      </nav>
+
+      <section class="legend cosmic-legend" aria-label="Filter elements by cosmic origin" id="cosmic-legend" hidden>
+        <div class="cosmic-legend-items">
+          {cosmicOriginOrder.map((originId) => {
+            const meta = cosmicOriginMeta[originId]
+            return (
+              <button type="button" class="legend-item" data-cosmic-filter={originId} aria-pressed="false">
+                <span class="legend-swatch" style={`--category-color:${meta.color}`}></span>
+                <span class="legend-label">{meta.label.en}</span>
+              </button>
+            )
+          })}
+          <button type="button" class="legend-clear" id="clear-cosmic-filter" hidden>Show all</button>
+        </div>
+        <p class="cosmic-legend-note" id="cosmic-legend-note">
+          Approximate solar-system element origins (Johnson 2019; Kobayashi et al. 2020). Select a star type to shine the elements it forged.
+        </p>
+      </section>
+    </div>
 
     <footer>
       <p id="bracket-note">Standard atomic weights follow IUPAC/CIAAW (conventional values are shown for elements with natural isotopic intervals). Numbers in brackets are mass numbers of the longest-lived confirmed isotope (NUBASE2020).</p>
@@ -173,6 +228,10 @@ const initial = elements.find((element) => element.number === 6)!
         <button class="details-close" id="close-details" type="button" aria-label="Close details">×</button>
       </header>
       <div class="details-content">
+        <section class="details-summary">
+          <p id="details-fact"></p>
+          <dl class="inspector-stats" id="details-stats"></dl>
+        </section>
         <section class="details-physics" aria-labelledby="physics-title">
           <h3 class="sr-only" id="physics-title">Physical properties</h3>
           <dl class="physics-grid">
@@ -229,6 +288,7 @@ const initial = elements.find((element) => element.number === 6)!
   </dialog>
 
   <script>
+    import { drawShells } from '../scripts/electron-shells'
     import { elementContextByNumber } from '../data/element-context'
     import { elementPhysicsByNumber, type ElementPhysics } from '../data/element-physics'
     import {
@@ -268,6 +328,19 @@ const initial = elements.find((element) => element.number === 6)!
     const inspectorCategory = document.querySelector<HTMLElement>('#inspector-category')!
     const detailsHeader = document.querySelector<HTMLElement>('#details-header')!
     const detailsDialog = document.querySelector<HTMLDialogElement>('#element-details')!
+    const compact = matchMedia('(max-width: 1200px)')
+    const mobileLanguage = document.querySelector<HTMLSelectElement>('#mobile-language')!
+    const layoutToggle = document.querySelector<HTMLButtonElement>('#layout-toggle')!
+    const filterToggle = document.querySelector<HTMLButtonElement>('#filter-toggle')!
+    const activeFilterButton = document.querySelector<HTMLButtonElement>('#active-filter')!
+    const previousElement = document.querySelector<HTMLButtonElement>('#previous-element')!
+    const nextElement = document.querySelector<HTMLButtonElement>('#next-element')!
+    const resetSearch = document.querySelector<HTMLButtonElement>('#reset-search')!
+    const emptyState = document.querySelector<HTMLElement>('.empty-state')!
+    // A search opens the list temporarily. Clearing it restores the prior layout.
+    let preferList = false
+    let listWhileSearching: boolean | undefined
+    let matches = cards
     let activeView: 'categories' | 'cosmic' = 'categories'
     let activeFilter = ''
     let activeCosmicFilter: CosmicOriginId | '' = ''
@@ -295,7 +368,6 @@ const initial = elements.find((element) => element.number === 6)!
       phase: document.querySelector<HTMLElement>('#phase-label')!,
       lanthanides: document.querySelector<HTMLElement>('#lanthanides-label')!,
       actinides: document.querySelector<HTMLElement>('#actinides-label')!,
-      swipe: document.querySelector<HTMLElement>('#swipe-label')!,
       clear: document.querySelector<HTMLElement>('#clear-filter')!,
       bracketNote: document.querySelector<HTMLElement>('#bracket-note')!,
       builtFor: document.querySelector<HTMLElement>('#built-for')!,
@@ -351,6 +423,7 @@ const initial = elements.find((element) => element.number === 6)!
       fields.number.textContent = data.number ?? ''
       fields.symbol.textContent = data.symbol ?? ''
       fields.name.textContent = data.name ?? ''
+      fields.name.classList.toggle('long-name', fields.name.textContent.length > 8)
       fields.fact.textContent = data.fact ?? ''
       fields.mass.textContent = data.mass ?? ''
       fields.group.textContent = data.group ?? ''
@@ -379,10 +452,11 @@ const initial = elements.find((element) => element.number === 6)!
         inspectorCategory.style.background = ''
       }
 
-      if (scroll) card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
+      if (compact.matches) drawShells(Number(data.number))
+      if (scroll && !compact.matches) card.scrollIntoView({ block: 'nearest', inline: 'center' })
     }
 
-    function lockCard(card: HTMLButtonElement, scroll = false) {
+    function lockCard(card: HTMLButtonElement) {
       lockedCard = card
       cards.forEach((item) => {
         const locked = item === card
@@ -390,7 +464,7 @@ const initial = elements.find((element) => element.number === 6)!
         item.setAttribute('aria-pressed', String(locked))
       })
       text.currentElement.textContent = ui[currentLanguage].lockedElement
-      showCard(card, scroll)
+      showCard(card)
     }
 
     function formatTemp(kelvin: number, locale: string): string {
@@ -431,6 +505,22 @@ const initial = elements.find((element) => element.number === 6)!
       detailFields.symbol.textContent = element.symbol
       detailFields.category.textContent = localizedCategories[currentLanguage][element.category]
       detailFields.name.textContent = getElementName(element, currentLanguage)
+      document.querySelector('#details-fact')!.textContent = getElementFact(element, currentLanguage)
+      const summary = [
+        [strings.atomicMass, element.mass],
+        [strings.group, element.group ?? '—'],
+        [strings.period, element.period],
+        [strings.at20, strings.phases[element.phase]],
+      ]
+      document.querySelector('#details-stats')!.replaceChildren(...summary.map(([label, value]) => {
+        const row = document.createElement('div')
+        const term = document.createElement('dt')
+        const description = document.createElement('dd')
+        term.textContent = String(label)
+        description.textContent = String(value)
+        row.append(term, description)
+        return row
+      }))
       const categoryClasses = Object.keys(localizedCategories.en).map((category) => `category-${category}`)
       detailsHeader.classList.remove(...categoryClasses)
       detailsHeader.classList.add(`category-${element.category}`)
@@ -568,9 +658,21 @@ const initial = elements.find((element) => element.number === 6)!
       }
     }
 
+    function updateLayout() {
+      const showList = compact.matches && (listWhileSearching ?? preferList)
+      periodicTable.classList.toggle('is-list', showList)
+      document.querySelector('#layout-label')!.textContent = showList ? ui[currentLanguage].tableView : ui[currentLanguage].listView
+      emptyState.hidden = matches.length > 0
+      previousElement.disabled = nextElement.disabled = matches.length < 2
+      if (compact.matches && matches.length && !matches.includes(currentCard)) {
+        if (lockedCard) lockCard(matches[0])
+        else showCard(matches[0])
+      }
+    }
+
     function applyVisibility() {
       const query = normalizeSearch(search.value.trim())
-      let matches = 0
+      matches = []
 
       cards.forEach((card) => {
         const searchable = normalizeSearch(`${card.dataset.name} ${card.dataset.symbol} ${card.dataset.number}`)
@@ -592,12 +694,27 @@ const initial = elements.find((element) => element.number === 6)!
         const matchesBoth = matchesSearch && matchesFilter
         card.classList.toggle('is-muted', !matchesBoth)
         card.classList.toggle('is-cosmic-shine', activeView === 'cosmic' && Boolean(activeCosmicFilter) && matchesBoth && isMajorCosmic)
-        if (matchesBoth) matches += 1
+        card.disabled = compact.matches && !matchesBoth
+        if (matchesBoth) matches.push(card)
       })
-      searchCount.textContent = String(matches)
+      searchCount.textContent = String(matches.length)
       clearFilter.hidden = !activeFilter && !query
       clearCosmicFilter.hidden = !activeCosmicFilter && !query
+      const cosmic = activeView === 'cosmic'
+      const selected = cosmic ? activeCosmicFilter : activeFilter
+      activeFilterButton.hidden = !selected
+      if (selected) {
+        const label = cosmic && activeCosmicFilter
+          ? cosmicOriginMeta[activeCosmicFilter].label[currentLanguage]
+          : localizedCategories[currentLanguage][activeFilter as keyof typeof localizedCategories.en]
+        const color = cosmic && activeCosmicFilter ? cosmicOriginMeta[activeCosmicFilter].color : `var(--${activeFilter})`
+        activeFilterButton.style.setProperty('--category-color', color)
+        activeFilterButton.querySelector('#active-filter-label')!.textContent = label
+        activeFilterButton.setAttribute('aria-label', `${label} · ${ui[currentLanguage].showAll}`)
+      }
+      filterToggle.setAttribute('aria-label', cosmic ? ui[currentLanguage].filterCosmic : ui[currentLanguage].filterElements)
       updateCosmicNote()
+      updateLayout()
     }
 
     function setView(view: 'categories' | 'cosmic') {
@@ -622,7 +739,15 @@ const initial = elements.find((element) => element.number === 6)!
 
       text.searchLabel.textContent = strings.searchLabel
       search.setAttribute('aria-label', strings.searchLabel)
-      search.placeholder = strings.searchPlaceholder
+      search.placeholder = compact.matches ? strings.shortSearch : strings.searchPlaceholder
+      document.querySelector('#page-heading')!.textContent = strings.heading
+      mobileLanguage.value = language
+      mobileLanguage.setAttribute('aria-label', strings.language)
+      document.querySelector('#language-code')!.textContent = language.toUpperCase()
+      previousElement.setAttribute('aria-label', strings.previousElement)
+      nextElement.setAttribute('aria-label', strings.nextElement)
+      document.querySelector('#no-matches')!.textContent = strings.noMatches
+      resetSearch.textContent = strings.showAll
       text.currentElement.textContent = lockedCard ? strings.lockedElement : strings.currentElement
       text.atomicMass.textContent = strings.atomicMass
       text.group.textContent = strings.group
@@ -630,10 +755,9 @@ const initial = elements.find((element) => element.number === 6)!
       text.phase.textContent = strings.at20
       text.lanthanides.textContent = strings.lanthanides
       text.actinides.textContent = strings.actinides
-      text.swipe.textContent = strings.swipe
       text.clear.textContent = strings.showAll
       clearCosmicFilter.textContent = strings.showAll
-      document.querySelector('#view-categories-btn')!.textContent = strings.viewCategories
+      document.querySelector('#view-categories-label')!.textContent = strings.viewCategories
       document.querySelector('#view-cosmic-label')!.textContent = strings.viewCosmic
       document.querySelector('#view-switcher')!.setAttribute('aria-label', strings.viewModeLabel)
       cosmicLegend.setAttribute('aria-label', strings.filterCosmic)
@@ -644,7 +768,7 @@ const initial = elements.find((element) => element.number === 6)!
 
       document.querySelector('#table-controls')!.setAttribute('aria-label', strings.tableControls)
       document.querySelector('#element-inspector')!.setAttribute('aria-label', strings.selectedDetails)
-      document.querySelector('#table-scroll')!.setAttribute('aria-label', strings.scrollableTable)
+      document.querySelector('#table-scroll')!.setAttribute('aria-label', strings.heading)
       document.querySelector('#category-legend')!.setAttribute('aria-label', strings.filterElements)
       document.querySelector('#language-switcher')!.setAttribute('aria-label', strings.language)
 
@@ -681,18 +805,58 @@ const initial = elements.find((element) => element.number === 6)!
       showCard(currentCard)
       if (detailsDialog.open) renderDetails(Number(currentCard.dataset.number))
       applyVisibility()
-      localStorage.setItem('periodic-table-language', language)
     }
 
     cards.forEach((card) => {
-      card.addEventListener('pointerenter', () => {
-        if (!lockedCard) showCard(card)
+      function preview() {
+        if (!lockedCard && !card.disabled && !periodicTable.classList.contains('is-list')) showCard(card)
+      }
+
+      card.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'touch') preview()
       })
       card.addEventListener('focus', () => {
-        if (!lockedCard) showCard(card)
+        if (card.matches(':focus-visible')) preview()
       })
-      card.addEventListener('click', () => lockCard(card))
+      card.addEventListener('click', () => {
+        lockCard(card)
+        if (periodicTable.classList.contains('is-list')) {
+          openDetails()
+        } else if (compact.matches) {
+          document.querySelector('#element-inspector')!.scrollIntoView({ block: 'nearest' })
+        }
+      })
     })
+
+    function stepElement(direction: number) {
+      const index = matches.indexOf(currentCard)
+      lockCard(matches[(index + direction + matches.length) % matches.length])
+    }
+
+    previousElement.addEventListener('click', () => stepElement(-1))
+    nextElement.addEventListener('click', () => stepElement(1))
+
+    layoutToggle.addEventListener('click', () => {
+      if (search.value.trim()) listWhileSearching = !listWhileSearching
+      else preferList = !preferList
+      updateLayout()
+      if (window.scrollY > 0) window.scrollTo({ top: 0 })
+    })
+
+    filterToggle.addEventListener('click', (event) => {
+      const opening = filterToggle.getAttribute('aria-expanded') !== 'true'
+      filterToggle.setAttribute('aria-expanded', String(opening))
+      if (opening && event.detail === 0) {
+        const buttons = activeView === 'cosmic' ? cosmicFilters : filters
+        buttons[0].focus()
+      }
+    })
+
+    function collapseFilters() {
+      if (!compact.matches) return
+      filterToggle.setAttribute('aria-expanded', 'false')
+      filterToggle.focus({ preventScroll: true })
+    }
 
     filters.forEach((filter) => {
       filter.addEventListener('click', () => {
@@ -700,6 +864,7 @@ const initial = elements.find((element) => element.number === 6)!
         activeFilter = activeFilter === nextFilter ? '' : nextFilter
         filters.forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.filter === activeFilter)))
         applyVisibility()
+        collapseFilters()
       })
     })
 
@@ -711,6 +876,7 @@ const initial = elements.find((element) => element.number === 6)!
           item.setAttribute('aria-pressed', String(item.dataset.cosmicFilter === activeCosmicFilter)),
         )
         applyVisibility()
+        collapseFilters()
       })
     })
 
@@ -718,45 +884,64 @@ const initial = elements.find((element) => element.number === 6)!
       button.addEventListener('click', () => setView(button.dataset.view as 'categories' | 'cosmic'))
     })
 
+    function chooseLanguage(language: Language) {
+      setLanguage(language)
+      localStorage.setItem('periodic-table-language', language)
+    }
+    mobileLanguage.addEventListener('change', () => chooseLanguage(mobileLanguage.value as Language))
     languageButtons.forEach((button) => {
-      button.addEventListener('click', () => setLanguage(button.dataset.language as Language))
+      button.addEventListener('click', () => chooseLanguage(button.dataset.language as Language))
     })
 
     search.addEventListener('input', () => {
+      listWhileSearching = search.value.trim() ? true : undefined
+      filterToggle.setAttribute('aria-expanded', 'false')
       applyVisibility()
-      const firstMatch = cards.find((card) => !card.classList.contains('is-muted'))
-      if (!lockedCard && firstMatch && search.value.trim()) showCard(firstMatch, true)
+      if (!compact.matches && !lockedCard && matches.length && search.value.trim()) showCard(matches[0], true)
     })
 
-    clearFilter.addEventListener('click', () => {
-      activeFilter = ''
+    function clearActiveFilter() {
+      if (activeView === 'cosmic') activeCosmicFilter = ''
+      else activeFilter = ''
+      const buttons = activeView === 'cosmic' ? cosmicFilters : filters
+      buttons.forEach((item) => item.setAttribute('aria-pressed', 'false'))
+      applyVisibility()
+      collapseFilters()
+    }
+
+    function resetResults() {
       search.value = ''
-      filters.forEach((item) => item.setAttribute('aria-pressed', 'false'))
-      applyVisibility()
-      search.focus()
-    })
+      listWhileSearching = undefined
+      clearActiveFilter()
+      if (!compact.matches) search.focus()
+    }
 
-    clearCosmicFilter.addEventListener('click', () => {
-      activeCosmicFilter = ''
-      search.value = ''
-      cosmicFilters.forEach((item) => item.setAttribute('aria-pressed', 'false'))
-      applyVisibility()
-      search.focus()
-    })
+    clearFilter.addEventListener('click', resetResults)
+    clearCosmicFilter.addEventListener('click', resetResults)
+    resetSearch.addEventListener('click', resetResults)
+    activeFilterButton.addEventListener('click', clearActiveFilter)
 
-    document.querySelector<HTMLButtonElement>('#open-details')!.addEventListener('click', () => {
+    function openDetails() {
       renderDetails(Number(currentCard.dataset.number))
       detailsDialog.showModal()
+      detailsDialog.scrollTop = 0
       document.body.classList.add('has-open-dialog')
-    })
+    }
 
+    document.querySelector<HTMLButtonElement>('#open-details')!.addEventListener('click', openDetails)
     document.querySelector<HTMLButtonElement>('#close-details')!.addEventListener('click', () => detailsDialog.close())
     detailsDialog.addEventListener('click', (event) => {
       if (event.target === detailsDialog) detailsDialog.close()
     })
     detailsDialog.addEventListener('close', () => document.body.classList.remove('has-open-dialog'))
 
+    compact.addEventListener('change', () => {
+      const strings = ui[currentLanguage]
+      search.placeholder = compact.matches ? strings.shortSearch : strings.searchPlaceholder
+      showCard(currentCard)
+      applyVisibility()
+    })
     const savedLanguage = localStorage.getItem('periodic-table-language')
-    if (savedLanguage === 'sv' || savedLanguage === 'el') setLanguage(savedLanguage)
+    setLanguage(savedLanguage === 'sv' || savedLanguage === 'el' ? savedLanguage : 'en')
   </script>
 </Layout>
