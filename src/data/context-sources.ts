@@ -82,6 +82,18 @@ export const contextSources: ContextSource[] = [
     url: 'https://www.hbcponline.com',
   },
   {
+    id: 'johnson-2019',
+    label: 'Populating the periodic table: Nucleosynthesis of the elements',
+    publisher: 'Johnson (2019), Science',
+    url: 'https://doi.org/10.1126/science.aau9540',
+  },
+  {
+    id: 'kobayashi-2020',
+    label: 'The Origin of Elements from Carbon to Uranium',
+    publisher: 'Kobayashi, Karakas & Lugaro (2020), Astrophys. J.',
+    url: 'https://doi.org/10.3847/1538-4357/abae65',
+  },
+  {
     id: 'schmedt-2012',
     label: 'Occurrence of Difluorine F₂ in Nature—In Situ Proof and Quantification by NMR Spectroscopy',
     publisher: 'Schmedt auf der Günne et al. (2012), Angew. Chem. Int. Ed.',

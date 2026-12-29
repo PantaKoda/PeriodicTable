@@ -3,6 +3,12 @@ import Layout from '../layouts/Layout.astro'
 import { categoryLabels, elements, type Category } from '../data/elements'
 import '../data/element-context'
 import '../data/element-physics'
+import {
+  cosmicGradient,
+  cosmicOriginMeta,
+  cosmicOriginOrder,
+  elementCosmicOriginByNumber,
+} from '../data/cosmic-origins'
 import { languageLabels } from '../data/i18n'
 import '../styles/global.css'
 
@@ -23,6 +29,14 @@ const initial = elements.find((element) => element.number === 6)!
         <span id="search-count" aria-live="polite">118</span>
       </label>
       <div class="control-actions">
+        <div class="view-switcher" role="group" aria-label="Table view" id="view-switcher">
+          <button type="button" class="view-button" data-view="categories" aria-pressed="true" id="view-categories-btn">
+            Categories
+          </button>
+          <button type="button" class="view-button" data-view="cosmic" aria-pressed="false" id="view-cosmic-btn">
+            <span aria-hidden="true">★</span> <span id="view-cosmic-label">Cosmic origins</span>
+          </button>
+        </div>
         <div class="language-switcher" role="group" aria-label="Language" id="language-switcher">
           {(Object.entries(languageLabels) as [string, string][]).map(([code, label]) => (
             <button
@@ -77,7 +91,9 @@ const initial = elements.find((element) => element.number === 6)!
         <div class="series-marker lanthanide-marker" aria-hidden="true"><strong>57–71</strong><small>La–Lu</small></div>
         <div class="series-marker actinide-marker" aria-hidden="true"><strong>89–103</strong><small>Ac–Lr</small></div>
 
-        {elements.map((element) => (
+        {elements.map((element) => {
+          const cosmic = elementCosmicOriginByNumber[element.number]
+          return (
           <button
             type="button"
             class:list={[
@@ -85,7 +101,7 @@ const initial = elements.find((element) => element.number === 6)!
               `category-${element.category}`,
               { 'is-current': element.number === initial.number },
             ]}
-            style={`--column:${element.column}; --row:${element.row}`}
+            style={`--column:${element.column}; --row:${element.row}; --cosmic-bg:${cosmicGradient(cosmic.shares)}`}
             aria-label={`${element.name}, atomic number ${element.number}`}
             aria-pressed="false"
             data-number={element.number}
@@ -104,7 +120,8 @@ const initial = elements.find((element) => element.number === 6)!
             <span class="element-name">{element.name}</span>
             <span class="atomic-mass">{element.mass}</span>
           </button>
-        ))}
+          )
+        })}
       </div>
     </div>
     <p class="scroll-note" aria-hidden="true">← <span id="swipe-label">Swipe to explore the full table</span> →</p>
@@ -117,6 +134,24 @@ const initial = elements.find((element) => element.number === 6)!
       ))}
       <button type="button" class="legend-clear" id="clear-filter" hidden>Show all</button>
     </nav>
+
+    <section class="legend cosmic-legend" aria-label="Filter elements by cosmic origin" id="cosmic-legend" hidden>
+      <div class="cosmic-legend-items">
+        {cosmicOriginOrder.map((originId) => {
+          const meta = cosmicOriginMeta[originId]
+          return (
+            <button type="button" class="legend-item" data-cosmic-filter={originId} aria-pressed="false">
+              <span class="legend-swatch" style={`--category-color:${meta.color}`}></span>
+              <span class="legend-label">{meta.label.en}</span>
+            </button>
+          )
+        })}
+        <button type="button" class="legend-clear" id="clear-cosmic-filter" hidden>Show all</button>
+      </div>
+      <p class="cosmic-legend-note" id="cosmic-legend-note">
+        Approximate solar-system element origins (Johnson 2019; Kobayashi et al. 2020). Select a star type to shine the elements it forged.
+      </p>
+    </section>
 
     <footer>
       <p id="bracket-note">Standard atomic weights follow IUPAC/CIAAW (conventional values are shown for elements with natural isotopic intervals). Numbers in brackets are mass numbers of the longest-lived confirmed isotope (NUBASE2020).</p>
@@ -157,6 +192,15 @@ const initial = elements.find((element) => element.number === 6)!
             <p id="details-phase-transitions"></p>
           </div>
         </section>
+        <section class="context-section" id="cosmic-origin-section">
+          <span class="context-icon" aria-hidden="true">★</span>
+          <div>
+            <h3 id="cosmic-origin-title">Cosmic origin</h3>
+            <div class="cosmic-bar" id="details-cosmic-bar" aria-hidden="true"></div>
+            <ul class="physics-chips" id="details-cosmic-chips"></ul>
+            <p class="cosmic-subnote" id="details-cosmic-note"></p>
+          </div>
+        </section>
         <section class="context-section">
           <span class="context-icon" aria-hidden="true">⌁</span>
           <div><h3 id="occurrence-title">Occurrence in nature</h3><p id="details-occurrence"></p></div>
@@ -187,6 +231,12 @@ const initial = elements.find((element) => element.number === 6)!
   <script>
     import { elementContextByNumber } from '../data/element-context'
     import { elementPhysicsByNumber, type ElementPhysics } from '../data/element-physics'
+    import {
+      cosmicGradient,
+      cosmicOriginMeta,
+      elementCosmicOriginByNumber,
+      type CosmicOriginId,
+    } from '../data/cosmic-origins'
     import { contextSourceById, sourceUrl } from '../data/context-sources'
     import { elements } from '../data/elements'
     import {
@@ -203,15 +253,24 @@ const initial = elements.find((element) => element.number === 6)!
 
     const cards = Array.from(document.querySelectorAll<HTMLButtonElement>('.element-card'))
     const filters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'))
+    const cosmicFilters = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cosmic-filter]'))
+    const viewButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view]'))
     const languageButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-language]'))
+    const periodicTable = document.querySelector<HTMLElement>('#periodic-table')!
+    const categoryLegend = document.querySelector<HTMLElement>('#category-legend')!
+    const cosmicLegend = document.querySelector<HTMLElement>('#cosmic-legend')!
+    const cosmicLegendNote = document.querySelector<HTMLElement>('#cosmic-legend-note')!
     const search = document.querySelector<HTMLInputElement>('#element-search')!
     const searchCount = document.querySelector<HTMLElement>('#search-count')!
     const clearFilter = document.querySelector<HTMLButtonElement>('#clear-filter')!
+    const clearCosmicFilter = document.querySelector<HTMLButtonElement>('#clear-cosmic-filter')!
     const inspectorSymbol = document.querySelector<HTMLElement>('#inspector-symbol')!
     const inspectorCategory = document.querySelector<HTMLElement>('#inspector-category')!
     const detailsHeader = document.querySelector<HTMLElement>('#details-header')!
     const detailsDialog = document.querySelector<HTMLDialogElement>('#element-details')!
+    let activeView: 'categories' | 'cosmic' = 'categories'
     let activeFilter = ''
+    let activeCosmicFilter: CosmicOriginId | '' = ''
     let currentLanguage: Language = 'en'
     let currentCard = cards[5]
     let lockedCard: HTMLButtonElement | null = null
@@ -265,6 +324,10 @@ const initial = elements.find((element) => element.number === 6)!
       phaseTitle: document.querySelector<HTMLElement>('#phase-transitions-title')!,
       phaseChips: document.querySelector<HTMLUListElement>('#phase-transitions-chips')!,
       phaseText: document.querySelector<HTMLElement>('#details-phase-transitions')!,
+      cosmicTitle: document.querySelector<HTMLElement>('#cosmic-origin-title')!,
+      cosmicBar: document.querySelector<HTMLElement>('#details-cosmic-bar')!,
+      cosmicChips: document.querySelector<HTMLUListElement>('#details-cosmic-chips')!,
+      cosmicNote: document.querySelector<HTMLElement>('#details-cosmic-note')!,
       occurrenceTitle: document.querySelector<HTMLElement>('#occurrence-title')!,
       occurrence: document.querySelector<HTMLElement>('#details-occurrence')!,
       nativeTitle: document.querySelector<HTMLElement>('#native-title')!,
@@ -300,6 +363,21 @@ const initial = elements.find((element) => element.number === 6)!
       inspectorCategory.classList.remove(...categoryClasses)
       inspectorSymbol.classList.add(`category-${data.category}`)
       inspectorCategory.classList.add(`category-${data.category}`)
+
+      if (activeView === 'cosmic') {
+        const cosmic = elementCosmicOriginByNumber[Number(data.number)]
+        const primary = cosmic.shares[0]
+        const primaryMeta = cosmicOriginMeta[primary.origin]
+        inspectorSymbol.style.background = cosmicGradient(cosmic.shares)
+        inspectorCategory.style.background = primaryMeta.color
+        inspectorCategory.textContent =
+          primary.percent < 100
+            ? `${primaryMeta.label[currentLanguage]} · ~${primary.percent}%`
+            : primaryMeta.label[currentLanguage]
+      } else {
+        inspectorSymbol.style.background = ''
+        inspectorCategory.style.background = ''
+      }
 
       if (scroll) card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' })
     }
@@ -344,6 +422,7 @@ const initial = elements.find((element) => element.number === 6)!
       const element = elements[atomicNumber - 1]
       const context = elementContextByNumber[atomicNumber]
       const physics = elementPhysicsByNumber[atomicNumber]
+      const cosmic = elementCosmicOriginByNumber[atomicNumber]
       const strings = ui[currentLanguage]
       const locale = currentLanguage === 'sv' ? 'sv-SE' : currentLanguage === 'el' ? 'el-GR' : 'en-GB'
       const numFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 })
@@ -415,6 +494,23 @@ const initial = elements.find((element) => element.number === 6)!
       detailFields.phaseText.hidden = !phaseNote
       detailFields.phaseText.textContent = phaseNote
 
+      detailFields.cosmicTitle.textContent = strings.cosmicOriginTitle
+      detailFields.cosmicBar.style.background = cosmicGradient(cosmic.shares)
+      detailFields.cosmicChips.replaceChildren(
+        ...cosmic.shares.map(({ origin, percent }) => {
+          const meta = cosmicOriginMeta[origin]
+          const item = document.createElement('li')
+          item.className = 'cosmic-chip'
+          const dot = document.createElement('span')
+          dot.className = 'cosmic-chip-dot'
+          dot.style.background = meta.color
+          dot.setAttribute('aria-hidden', 'true')
+          item.append(dot, document.createTextNode(`${meta.label[currentLanguage]} (${percent < 100 ? `~${percent}%` : '100%'})`))
+          return item
+        }),
+      )
+      detailFields.cosmicNote.textContent = strings.cosmicModelNote
+
       detailFields.occurrenceTitle.textContent = strings.occurrenceInNature
       detailFields.occurrence.textContent = context.naturalOccurrence.text[currentLanguage]
       detailFields.nativeTitle.textContent = strings.freeFormInNature
@@ -433,6 +529,7 @@ const initial = elements.find((element) => element.number === 6)!
       const sourceIds = Array.from(
         new Set([
           ...physics.sourceIds,
+          ...cosmic.sourceIds,
           ...context.naturalOccurrence.sourceIds,
           ...context.nativeOccurrence.sourceIds,
           ...context.biologicalRole.sourceIds,
@@ -462,6 +559,15 @@ const initial = elements.find((element) => element.number === 6)!
       return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
     }
 
+    function updateCosmicNote() {
+      if (activeCosmicFilter) {
+        const meta = cosmicOriginMeta[activeCosmicFilter]
+        cosmicLegendNote.textContent = `${meta.label[currentLanguage]} (${meta.stellarSystem[currentLanguage]}) — ${meta.summary[currentLanguage]}`
+      } else {
+        cosmicLegendNote.textContent = ui[currentLanguage].cosmicDefaultNote
+      }
+    }
+
     function applyVisibility() {
       const query = normalizeSearch(search.value.trim())
       let matches = 0
@@ -469,13 +575,42 @@ const initial = elements.find((element) => element.number === 6)!
       cards.forEach((card) => {
         const searchable = normalizeSearch(`${card.dataset.name} ${card.dataset.symbol} ${card.dataset.number}`)
         const matchesSearch = !query || searchable.includes(query)
-        const matchesFilter = !activeFilter || card.dataset.category === activeFilter
+        let matchesFilter = true
+        let isMajorCosmic = false
+
+        if (activeView === 'cosmic') {
+          if (activeCosmicFilter) {
+            const cosmic = elementCosmicOriginByNumber[Number(card.dataset.number)]
+            const share = cosmic.shares.find((item) => item.origin === activeCosmicFilter)
+            matchesFilter = Boolean(share)
+            isMajorCosmic = Boolean(share && share.percent >= 50)
+          }
+        } else {
+          matchesFilter = !activeFilter || card.dataset.category === activeFilter
+        }
+
         const matchesBoth = matchesSearch && matchesFilter
         card.classList.toggle('is-muted', !matchesBoth)
+        card.classList.toggle('is-cosmic-shine', activeView === 'cosmic' && Boolean(activeCosmicFilter) && matchesBoth && isMajorCosmic)
         if (matchesBoth) matches += 1
       })
       searchCount.textContent = String(matches)
       clearFilter.hidden = !activeFilter && !query
+      clearCosmicFilter.hidden = !activeCosmicFilter && !query
+      updateCosmicNote()
+    }
+
+    function setView(view: 'categories' | 'cosmic') {
+      activeView = view
+      const isCosmic = view === 'cosmic'
+      periodicTable.classList.toggle('is-cosmic-view', isCosmic)
+      categoryLegend.hidden = isCosmic
+      cosmicLegend.hidden = !isCosmic
+      viewButtons.forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.view === view))
+      })
+      showCard(currentCard)
+      applyVisibility()
     }
 
     function setLanguage(language: Language) {
@@ -497,6 +632,11 @@ const initial = elements.find((element) => element.number === 6)!
       text.actinides.textContent = strings.actinides
       text.swipe.textContent = strings.swipe
       text.clear.textContent = strings.showAll
+      clearCosmicFilter.textContent = strings.showAll
+      document.querySelector('#view-categories-btn')!.textContent = strings.viewCategories
+      document.querySelector('#view-cosmic-label')!.textContent = strings.viewCosmic
+      document.querySelector('#view-switcher')!.setAttribute('aria-label', strings.viewModeLabel)
+      cosmicLegend.setAttribute('aria-label', strings.filterCosmic)
       text.bracketNote.textContent = strings.bracketNote
       text.builtFor.textContent = strings.builtFor
       text.moreDetails.textContent = strings.moreDetails
@@ -525,6 +665,11 @@ const initial = elements.find((element) => element.number === 6)!
       filters.forEach((filter) => {
         const category = filter.dataset.filter as keyof typeof localizedCategories.en
         filter.querySelector<HTMLElement>('.legend-label')!.textContent = localizedCategories[language][category]
+      })
+
+      cosmicFilters.forEach((filter) => {
+        const originId = filter.dataset.cosmicFilter as CosmicOriginId
+        filter.querySelector<HTMLElement>('.legend-label')!.textContent = cosmicOriginMeta[originId].label[language]
       })
 
       languageButtons.forEach((button) => {
@@ -558,6 +703,21 @@ const initial = elements.find((element) => element.number === 6)!
       })
     })
 
+    cosmicFilters.forEach((filter) => {
+      filter.addEventListener('click', () => {
+        const nextFilter = (filter.dataset.cosmicFilter ?? '') as CosmicOriginId | ''
+        activeCosmicFilter = activeCosmicFilter === nextFilter ? '' : nextFilter
+        cosmicFilters.forEach((item) =>
+          item.setAttribute('aria-pressed', String(item.dataset.cosmicFilter === activeCosmicFilter)),
+        )
+        applyVisibility()
+      })
+    })
+
+    viewButtons.forEach((button) => {
+      button.addEventListener('click', () => setView(button.dataset.view as 'categories' | 'cosmic'))
+    })
+
     languageButtons.forEach((button) => {
       button.addEventListener('click', () => setLanguage(button.dataset.language as Language))
     })
@@ -572,6 +732,14 @@ const initial = elements.find((element) => element.number === 6)!
       activeFilter = ''
       search.value = ''
       filters.forEach((item) => item.setAttribute('aria-pressed', 'false'))
+      applyVisibility()
+      search.focus()
+    })
+
+    clearCosmicFilter.addEventListener('click', () => {
+      activeCosmicFilter = ''
+      search.value = ''
+      cosmicFilters.forEach((item) => item.setAttribute('aria-pressed', 'false'))
       applyVisibility()
       search.focus()
     })
