@@ -56,7 +56,7 @@ const raw = `
 15|P|Phosphorus|30.974|reactive-nonmetal|15|3|15|3
 16|S|Sulfur|32.06|reactive-nonmetal|16|3|16|3
 17|Cl|Chlorine|35.45|halogen|17|3|17|3
-18|Ar|Argon|39.948|noble-gas|18|3|18|3
+18|Ar|Argon|39.95|noble-gas|18|3|18|3
 19|K|Potassium|39.098|alkali-metal|1|4|1|4
 20|Ca|Calcium|40.078|alkaline-earth|2|4|2|4
 21|Sc|Scandium|44.956|transition-metal|3|4|3|4
@@ -78,7 +78,7 @@ const raw = `
 37|Rb|Rubidium|85.468|alkali-metal|1|5|1|5
 38|Sr|Strontium|87.62|alkaline-earth|2|5|2|5
 39|Y|Yttrium|88.906|transition-metal|3|5|3|5
-40|Zr|Zirconium|91.224|transition-metal|4|5|4|5
+40|Zr|Zirconium|91.222|transition-metal|4|5|4|5
 41|Nb|Niobium|92.906|transition-metal|5|5|5|5
 42|Mo|Molybdenum|95.95|transition-metal|6|5|6|5
 43|Tc|Technetium|[98]|transition-metal|7|5|7|5
@@ -102,7 +102,7 @@ const raw = `
 61|Pm|Promethium|[145]|lanthanide||6|8|9
 62|Sm|Samarium|150.36|lanthanide||6|9|9
 63|Eu|Europium|151.96|lanthanide||6|10|9
-64|Gd|Gadolinium|157.25|lanthanide||6|11|9
+64|Gd|Gadolinium|157.249|lanthanide||6|11|9
 65|Tb|Terbium|158.93|lanthanide||6|12|9
 66|Dy|Dysprosium|162.50|lanthanide||6|13|9
 67|Ho|Holmium|164.93|lanthanide||6|14|9
@@ -152,7 +152,7 @@ const raw = `
 111|Rg|Roentgenium|[282]|transition-metal|11|7|11|7
 112|Cn|Copernicium|[285]|transition-metal|12|7|12|7
 113|Nh|Nihonium|[286]|post-transition-metal|13|7|13|7
-114|Fl|Flerovium|[290]|post-transition-metal|14|7|14|7
+114|Fl|Flerovium|[289]|post-transition-metal|14|7|14|7
 115|Mc|Moscovium|[290]|post-transition-metal|15|7|15|7
 116|Lv|Livermorium|[293]|post-transition-metal|16|7|16|7
 117|Ts|Tennessine|[294]|halogen|17|7|17|7
@@ -161,7 +161,9 @@ const raw = `
 
 const gases = new Set([1, 2, 7, 8, 9, 10, 17, 18, 36, 54, 86])
 const liquids = new Set([35, 80])
-const uncertain = new Set(Array.from({ length: 15 }, (_, index) => index + 104))
+// Elements whose bulk physical state at 20 °C, 1 atm has never been experimentally measured
+// (At, Fr, Fm–Lr, and transactinides Rf–Og).
+const uncertain = new Set([85, 87, 100, 101, 102, 103, ...Array.from({ length: 15 }, (_, index) => index + 104)])
 
 const facts: Record<number, string> = {
   1: 'The lightest element and the most abundant element in the universe.',
@@ -179,7 +181,7 @@ const facts: Record<number, string> = {
   15: 'DNA, cell membranes, and energy-carrying ATP all depend on phosphorus.',
   16: 'Used to make sulfuric acid, one of the world’s most important industrial chemicals.',
   17: 'A disinfectant and an essential component of common table salt.',
-  18: 'An inert shielding gas used in welding and incandescent light bulbs.',
+  18: 'A chemically unreactive shielding gas used in welding and incandescent light bulbs.',
   19: 'Important for nerve signals, muscle contraction, and fluid balance in living cells.',
   20: 'The main metallic element in bones, teeth, limestone, and chalk.',
   22: 'Strong, light, and corrosion-resistant—ideal for aircraft and medical implants.',
@@ -192,7 +194,7 @@ const facts: Record<number, string> = {
   30: 'Protects steel from corrosion through galvanization.',
   31: 'Melts in your hand at about 29.8 °C.',
   32: 'An important semiconductor used in fiber optics and infrared technology.',
-  35: 'One of only two elements that are liquid near room temperature.',
+  35: 'One of only two elements confirmed to be liquid at 20 °C and 1 atm.',
   47: 'The best electrical conductor of all elements.',
   50: 'Used in solder and to coat steel food cans because it resists corrosion.',
   53: 'Required by the thyroid gland to make hormones that regulate metabolism.',
@@ -203,7 +205,7 @@ const facts: Record<number, string> = {
   74: 'Has the highest melting point of all pure metals.',
   78: 'Dense, corrosion-resistant, and widely used as a catalyst.',
   79: 'Highly unreactive, exceptionally malleable, and valued since antiquity.',
-  80: 'The only metal that is liquid at standard room conditions.',
+  80: 'The only metal confirmed to be liquid at 20 °C and 1 atm.',
   82: 'Dense and easy to shape, but toxic—especially to the nervous system.',
   86: 'A naturally occurring radioactive gas that can accumulate in buildings.',
   92: 'The heaviest naturally abundant element and a major nuclear fuel.',

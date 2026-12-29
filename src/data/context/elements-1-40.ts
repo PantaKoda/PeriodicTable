@@ -20,13 +20,14 @@ const context = (
   [nativeStatus, nativeCopy, nativeSources]: NativeCopy,
   [biologicalStatus, biologicalCopy, biologicalSources]: BiologicalCopy,
   [useStatus, usesCopy, usesSources]: UsesCopy,
+  reviewedAt = '2026-08-24',
 ): ElementContext => ({
   atomicNumber,
   naturalOccurrence: { text: localized(naturalCopy), sourceIds: naturalSources },
   nativeOccurrence: { status: nativeStatus, text: localized(nativeCopy), sourceIds: nativeSources },
   biologicalRole: { status: biologicalStatus, text: localized(biologicalCopy), sourceIds: biologicalSources },
   commonUses: { status: useStatus, text: localized(usesCopy), sourceIds: usesSources },
-  reviewedAt: '2026-08-24',
+  reviewedAt,
 })
 
 export const elementContexts1To40: ElementContext[] = [
@@ -217,15 +218,15 @@ export const elementContexts1To40: ElementContext[] = [
   context(
     9,
     [[
-      'Fluorine occurs naturally only in compounds, notably in fluorite, fluorapatite and cryolite.',
-      'Fluor förekommer naturligt endast i föreningar, särskilt i fluorit, fluorapatit och kryolit.',
-      'Το φθόριο απαντά φυσικά μόνο σε ενώσεις, κυρίως στον φθορίτη, τον φθοραπατίτη και τον κρυόλιθο.',
+      'Fluorine occurs naturally almost exclusively in compounds, notably in fluorite, fluorapatite and cryolite.',
+      'Fluor förekommer naturligt nästan uteslutande i föreningar, särskilt i fluorit, fluorapatit och kryolit.',
+      'Το φθόριο απαντά φυσικά σχεδόν αποκλειστικά σε ενώσεις, κυρίως στον φθορίτη, τον φθοραπατίτη και τον κρυόλιθο.',
     ], ['usgs', 'rsc']],
-    ['not-found-free', [
-      'Elemental fluorine is too reactive to persist freely in nature.',
-      'Elementärt fluor är alltför reaktivt för att bestå i fri form i naturen.',
-      'Το στοιχειακό φθόριο είναι υπερβολικά δραστικό για να παραμένει ελεύθερο στη φύση.',
-    ], ['rsc']],
+    ['trace-generated', [
+      'Elemental fluorine is too reactive to persist in open environments, but trace radiolytic F₂ gas has been detected occluded inside natural uranium-bearing fluorite (antozonite).',
+      'Elementärt fluor är alltför reaktivt för att bestå i öppna miljöer, men spårmängder av radiolytisk F₂-gas har påvisats inneslutna i naturlig uranhaltig fluorit (antozonit).',
+      'Το στοιχειακό φθόριο είναι υπερβολικά δραστικό για να παραμένει σε ανοιχτά περιβάλλοντα, αλλά ίχνη ραδιολυτικού αερίου F₂ έχουν ανιχνευθεί εγκλωβισμένα μέσα σε φυσικό ουρανιούχο φθορίτη (αντοζονίτη).',
+    ], ['schmedt-2012', 'rsc']],
     ['present', [
       'Fluoride ions occur in teeth and bones, but fluorine is not universally classified as an essential nutrient.',
       'Fluoridjoner förekommer i tänder och ben, men fluor räknas inte allmänt som ett livsnödvändigt näringsämne.',
@@ -236,6 +237,7 @@ export const elementContexts1To40: ElementContext[] = [
       'Fluorföreningar används i fluorpolymerer, köldmedier och tandvårdsprodukter med fluorid.',
       'Οι ενώσεις φθορίου χρησιμοποιούνται σε φθοροπολυμερή, ψυκτικά μέσα και οδοντιατρικά προϊόντα με φθοριούχα άλατα.',
     ], ['pubchem', 'rsc']],
+    '2026-12-29',
   ),
   context(
     10,
@@ -244,10 +246,10 @@ export const elementContexts1To40: ElementContext[] = [
       'Neon är en spårgas i jordens atmosfär och är vanligare i universum i stort.',
       'Το νέον είναι ιχνοαέριο στη γήινη ατμόσφαιρα και είναι αφθονότερο στο ευρύτερο σύμπαν.',
     ], ['rsc']],
-    ['common', [
-      'As an inert noble gas, natural neon occurs as uncombined atoms.',
-      'Som inert ädelgas förekommer naturligt neon som obundna atomer.',
-      'Ως αδρανές ευγενές αέριο, το φυσικό νέον απαντά ως ελεύθερα άτομα.',
+    ['rare', [
+      'Although scarce on Earth, natural neon occurs exclusively as uncombined atoms in the atmosphere.',
+      'Även om neon är sällsynt på jorden förekommer naturligt neon uteslutande som obundna atomer i atmosfären.',
+      'Παρότι είναι σπάνιο στη Γη, το φυσικό νέον απαντά αποκλειστικά ως ελεύθερα άτομα στην ατμόσφαιρα.',
     ], ['rsc']],
     ['none-known', [
       'Neon has no known biological role.',
@@ -259,6 +261,7 @@ export const elementContexts1To40: ElementContext[] = [
       'Neon används i lysande urladdningsskyltar, indikatorer, lasrar och vissa kryogena system.',
       'Το νέον χρησιμοποιείται σε φωτεινές επιγραφές εκκένωσης, ενδείξεις, λέιζερ και ορισμένα κρυογενικά συστήματα.',
     ], ['rsc']],
+    '2026-12-29',
   ),
   context(
     11,
@@ -341,16 +344,17 @@ export const elementContexts1To40: ElementContext[] = [
       'Kisel förekommer i allmänhet inte naturligt i obunden grundämnesform.',
       'Το πυρίτιο γενικά δεν βρίσκεται στη φύση σε ελεύθερη στοιχειακή μορφή.',
     ], ['rsc']],
-    ['present', [
-      'Silicon supports structural tissues in many plants; an essential role in humans is not established.',
-      'Kisel bidrar till stödjevävnader hos många växter; någon livsnödvändig roll hos människor är inte fastställd.',
-      'Το πυρίτιο ενισχύει δομικούς ιστούς σε πολλά φυτά· δεν έχει τεκμηριωθεί απαραίτητος ρόλος στον άνθρωπο.',
-    ], ['nih-ods', 'rsc']],
+    ['essential', [
+      'Biogenic silica is essential for marine diatoms, radiolarians and siliceous sponges, and supports structural tissues in many plants; an essential role in humans is not established.',
+      'Biogen kiseldioxid är livsnödvändig för marina kiselalger, radiolarier och kiselsvampar samt stärker stödjevävnader hos många växter; någon livsnödvändig roll hos människor är inte fastställd.',
+      'Το βιογενές διοξείδιο του πυριτίου είναι απαραίτητο για θαλάσσια διάτομα, ακτινόζωα και πυριτικούς σπόγγους και ενισχύει δομικούς ιστούς σε πολλά φυτά· δεν έχει τεκμηριωθεί απαραίτητος ρόλος στον άνθρωπο.',
+    ], ['treguer-2013', 'nih-ods', 'rsc']],
     ['established', [
       'High-purity silicon is used in computer chips and solar cells; silicon materials also serve in alloys and silicones.',
       'Högrent kisel används i datorchip och solceller; kiselmaterial används också i legeringar och silikoner.',
       'Πυρίτιο υψηλής καθαρότητας χρησιμοποιείται σε μικροκυκλώματα και ηλιακά κύτταρα· υλικά πυριτίου χρησιμοποιούνται επίσης σε κράματα και σιλικόνες.',
     ], ['usgs', 'rsc']],
+    '2026-12-29',
   ),
   context(
     15,
@@ -424,14 +428,14 @@ export const elementContexts1To40: ElementContext[] = [
   context(
     18,
     [[
-      'Argon makes up about 0.93% of Earth’s atmosphere and is continuously produced by potassium-40 decay in rocks.',
-      'Argon utgör cirka 0,93 % av jordens atmosfär och bildas kontinuerligt när kalium-40 sönderfaller i berg.',
-      'Το αργό αποτελεί περίπου το 0,93% της γήινης ατμόσφαιρας και παράγεται συνεχώς από τη διάσπαση του καλίου-40 στα πετρώματα.',
-    ], ['rsc']],
+      'Argon makes up about 0.93% of Earth’s atmosphere and is continuously produced by potassium-40 decay in rocks, causing measurable natural isotopic variation.',
+      'Argon utgör cirka 0,93 % av jordens atmosfär och bildas kontinuerligt när kalium-40 sönderfaller i berg, vilket ger mätbar naturlig isotopvariation.',
+      'Το αργό αποτελεί περίπου το 0,93% της γήινης ατμόσφαιρας και παράγεται συνεχώς από τη διάσπαση του καλίου-40 στα πετρώματα, προκαλώντας μετρήσιμη φυσική ισοτοπική διακύμανση.',
+    ], ['ciaaw-2021', 'rsc']],
     ['common', [
-      'As an inert noble gas, natural argon occurs as uncombined atoms.',
-      'Som inert ädelgas förekommer naturligt argon som obundna atomer.',
-      'Ως αδρανές ευγενές αέριο, το φυσικό αργό απαντά ως ελεύθερα άτομα.',
+      'Because argon is chemically unreactive under natural terrestrial conditions, it occurs as uncombined atoms.',
+      'Eftersom argon är kemiskt oreaktivt under naturliga förhållanden på jorden förekommer det som obundna atomer.',
+      'Επειδή το αργό είναι χημικά μη δραστικό υπό φυσικές γήινες συνθήκες, απαντά ως ελεύθερα άτομα.',
     ], ['rsc']],
     ['none-known', [
       'Argon has no known biological role.',
@@ -443,6 +447,7 @@ export const elementContexts1To40: ElementContext[] = [
       'Argon ger inerta atmosfärer vid svetsning, metallframställning, belysning och laboratoriearbete.',
       'Το αργό παρέχει αδρανή ατμόσφαιρα για συγκολλήσεις, παραγωγή μετάλλων, φωτισμό και εργαστηριακές εργασίες.',
     ], ['rsc']],
+    '2026-12-29',
   ),
   context(
     19,
@@ -824,16 +829,17 @@ export const elementContexts1To40: ElementContext[] = [
       'Reaktivt elementärt brom förekommer inte fritt i naturen.',
       'Το δραστικό στοιχειακό βρώμιο δεν βρίσκεται ελεύθερο στη φύση.',
     ], ['rsc']],
-    ['present', [
-      'Bromide is present in organisms and supports collagen structure in animals, but its broader nutritional status is still being studied.',
-      'Bromid finns i organismer och bidrar till kollagenets struktur hos djur, men dess bredare näringsmässiga betydelse studeras fortfarande.',
-      'Τα βρωμιούχα ιόντα υπάρχουν σε οργανισμούς και συμβάλλουν στη δομή του κολλαγόνου στα ζώα, αλλά η ευρύτερη διατροφική τους σημασία μελετάται ακόμη.',
-    ], ['pubchem', 'rsc']],
+    ['essential', [
+      'Bromide is an essential trace element in animals, serving as a cofactor for peroxidasin to form sulfilimine crosslinks in collagen IV scaffolds of basement membranes.',
+      'Bromid är ett livsnödvändigt spårämne hos djur och fungerar som kofaktor för peroxidasin vid bildningen av sulfiliminbindningar i kollagen IV-nätverk i basalmembran.',
+      'Τα βρωμιούχα ιόντα αποτελούν απαραίτητο ιχνοστοιχείο στα ζώα, δρώντας ως συμπαράγοντας της υπεροξειδασίνης για τον σχηματισμό διασυνδέσεων σουλφιλιμίνης στα ικριώματα κολλαγόνου IV των βασικών μεμβρανών.',
+    ], ['mccall-2014', 'pubchem']],
     ['established', [
       'Bromine compounds are used in flame retardants, drilling fluids, water treatment and photographic chemicals.',
       'Bromföreningar används i flamskyddsmedel, borrvätskor, vattenrening och fotografiska kemikalier.',
       'Οι ενώσεις βρωμίου χρησιμοποιούνται σε επιβραδυντικά φλόγας, υγρά γεώτρησης, επεξεργασία νερού και φωτογραφικές χημικές ουσίες.',
     ], ['usgs']],
+    '2026-12-29',
   ),
   context(
     36,
@@ -842,10 +848,10 @@ export const elementContexts1To40: ElementContext[] = [
       'Krypton är en mycket sällsynt spårgas i jordens atmosfär.',
       'Το κρυπτό είναι ένα πολύ σπάνιο ιχνοαέριο στη γήινη ατμόσφαιρα.',
     ], ['rsc']],
-    ['common', [
-      'As an inert noble gas, natural krypton occurs as uncombined atoms.',
-      'Som inert ädelgas förekommer naturligt krypton som obundna atomer.',
-      'Ως αδρανές ευγενές αέριο, το φυσικό κρυπτό απαντά ως ελεύθερα άτομα.',
+    ['rare', [
+      'Although present only in trace amounts in air, natural krypton is chemically unreactive under terrestrial conditions and occurs as uncombined atoms.',
+      'Även om krypton bara finns i spårmängder i luften är naturligt krypton kemiskt oreaktivt under jordiska förhållanden och förekommer som obundna atomer.',
+      'Παρότι υπάρχει μόνο σε ίχνη στον αέρα, το φυσικό κρυπτό είναι χημικά μη δραστικό υπό γήινες συνθήκες και απαντά ως ελεύθερα άτομα.',
     ], ['rsc']],
     ['none-known', [
       'Krypton has no known biological role.',
@@ -857,6 +863,7 @@ export const elementContexts1To40: ElementContext[] = [
       'Krypton används i speciallampor, fotoblixtar, lasrar och isolerrutor.',
       'Το κρυπτό χρησιμοποιείται σε ειδικούς λαμπτήρες, φωτογραφικά φλας, λέιζερ και μονωτικές υαλομονάδες.',
     ], ['rsc']],
+    '2026-12-29',
   ),
   context(
     37,
@@ -894,15 +901,16 @@ export const elementContexts1To40: ElementContext[] = [
       'Το δραστικό στρόντιο δεν βρίσκεται στη φύση ως ελεύθερο μέταλλο.',
     ], ['rsc']],
     ['present', [
-      'Strontium can enter bones because its ions resemble calcium, but no essential biological role is established.',
-      'Strontium kan byggas in i ben eftersom dess joner liknar kalcium, men ingen livsnödvändig biologisk roll är fastställd.',
-      'Το στρόντιο μπορεί να ενσωματωθεί στα οστά επειδή τα ιόντα του μοιάζουν με του ασβεστίου, αλλά δεν έχει τεκμηριωθεί απαραίτητος βιολογικός ρόλος.',
-    ], ['rsc']],
+      'Marine Acantharea protists require strontium to precipitate celestine (SrSO₄) skeletons; in humans, strontium can enter bone in place of calcium, with no established essential role.',
+      'Marina akantarier (protister) behöver strontium för att bilda skelett av celestin (SrSO₄); hos människor kan strontium lagras i ben i stället för kalcium, utan fastställd livsnödvändig roll.',
+      'Τα θαλάσσια πρώτιστα Acantharea απαιτούν στρόντιο για να σχηματίζουν σκελετούς σελεστίνη (SrSO₄)· στον άνθρωπο το στρόντιο μπορεί να ενσωματωθεί στα οστά αντί του ασβεστίου, χωρίς τεκμηριωμένο απαραίτητο ρόλο.',
+    ], ['decelle-2022', 'rsc']],
     ['established', [
       'Strontium compounds are used in red fireworks, ceramic magnets, ferrite materials and some specialty glass.',
       'Strontiumföreningar används i röda fyrverkerier, keramiska magneter, ferritmaterial och vissa specialglas.',
       'Οι ενώσεις στροντίου χρησιμοποιούνται σε κόκκινα πυροτεχνήματα, κεραμικούς μαγνήτες, υλικά φερρίτη και ορισμένα ειδικά γυαλιά.',
     ], ['usgs', 'rsc']],
+    '2026-12-29',
   ),
   context(
     39,
@@ -924,7 +932,7 @@ export const elementContexts1To40: ElementContext[] = [
     ['specialized', [
       'Yttrium compounds are used in phosphors, lasers, advanced ceramics and superconducting materials.',
       'Yttriumföreningar används i luminoforer, lasrar, avancerad keramik och supraledande material.',
-      'Οι ενώσεις υττρίου χρησιμοποιούνται σε φωσφόρους, λέιζερ, προηγμένα κεραμικά και υπεραγώγιμα υλικά.',
+      'Οι ενώσεις υττρίου χρησιμοποιούνται σε φωσφορίζοντα υλικά, λέιζερ, προηγμένα κεραμικά και υπεραγώγιμα υλικά.',
     ], ['usgs', 'rsc']],
   ),
   context(
@@ -932,7 +940,7 @@ export const elementContexts1To40: ElementContext[] = [
     [[
       'Zirconium occurs chiefly in zircon and baddeleyite, commonly in mineral sands and igneous rocks.',
       'Zirkonium förekommer främst i zirkon och baddeleyit, ofta i mineralsand och magmatiska bergarter.',
-      'Το ζιρκόνιο απαντά κυρίως στον ζιρκόνιο και τον μπαντελεΐτη, συχνά σε ορυκτές άμμους και πυριγενή πετρώματα.',
+      'Το ζιρκόνιο απαντά κυρίως στο ορυκτό ζιρκόνιο (ζιρκόν) και στον μπαντελεΐτη, συχνά σε ορυκτές άμμους και πυριγενή πετρώματα.',
     ], ['usgs', 'rsc']],
     ['not-found-free', [
       'Zirconium is not found naturally as uncombined metal.',

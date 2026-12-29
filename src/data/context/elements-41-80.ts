@@ -21,6 +21,7 @@ function elementContext(
   useStatus: UseStatus,
   commonUses: Copy,
   sources: SourceOverrides = {},
+  reviewedAt = '2026-08-24',
 ): ElementContext {
   return {
     atomicNumber,
@@ -43,7 +44,7 @@ function elementContext(
       text: localized(commonUses),
       sourceIds: sources.uses ?? ['rsc'],
     },
-    reviewedAt: '2026-08-24',
+    reviewedAt,
   }
 }
 
@@ -105,9 +106,9 @@ export const elementContexts41To80: ElementContext[] = [
   elementContext(
     43,
     [
-      'Technetium has no stable isotopes. Minute amounts are continually generated in uranium-bearing material by spontaneous fission, while practical supplies come from reactors.',
-      'Teknetium saknar stabila isotoper. Ytterst små mängder bildas fortlöpande i uranhaltigt material genom spontan fission, medan användbara mängder kommer från reaktorer.',
-      'Το τεχνήτιο δεν έχει σταθερά ισότοπα. Ελάχιστες ποσότητες παράγονται συνεχώς σε υλικά που περιέχουν ουράνιο μέσω αυθόρμητης σχάσης, ενώ οι πρακτικά διαθέσιμες ποσότητες προέρχονται από αντιδραστήρες.',
+      'Technetium has no stable isotopes. On Earth, minute amounts form in uranium ores by spontaneous fission, while its detection in S-type red giant stars provided direct evidence of stellar nucleosynthesis; practical supplies come from reactors.',
+      'Teknetium saknar stabila isotoper. På jorden bildas ytterst små mängder i uranmalmer genom spontan fission, medan upptäckten av teknetium i röda jättestjärnor av typ S gav direkt bevis för nukleosyntes i stjärnor; användbara mängder kommer från reaktorer.',
+      'Το τεχνήτιο δεν έχει σταθερά ισότοπα. Στη Γη παράγονται ελάχιστες ποσότητες σε μεταλλεύματα ουρανίου μέσω αυθόρμητης σχάσης, ενώ η ανίχνευσή του σε ερυθρούς γίγαντες τύπου S παρείχε άμεση απόδειξη της αστρικής πυρηνοσύνθεσης· οι πρακτικές ποσότητες προέρχονται από αντιδραστήρες.',
     ],
     'trace-generated',
     [
@@ -127,7 +128,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Den kortlivade isotopen teknetium-99m används i stor utsträckning som spårämne vid diagnostisk medicinsk bildtagning.',
       'Το βραχύβιο ισότοπο τεχνήτιο-99m χρησιμοποιείται ευρέως ως ιχνηθέτης στη διαγνωστική ιατρική απεικόνιση.',
     ],
-    { natural: ['pubchem', 'rsc'], native: ['pubchem', 'rsc'], uses: ['doe', 'rsc'] },
+    { natural: ['merrill-1952', 'pubchem', 'rsc'], native: ['pubchem', 'rsc'], uses: ['doe', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     44,
@@ -252,9 +254,9 @@ export const elementContexts41To80: ElementContext[] = [
     ],
     'hazardous',
     [
-      'Cadmium has no beneficial biological role and can accumulate in the body; exposure to cadmium and its compounds can damage organs and cause cancer.',
-      'Kadmium har ingen gynnsam biologisk roll och kan ansamlas i kroppen. Exponering för kadmium och dess föreningar kan skada organ och orsaka cancer.',
-      'Το κάδμιο δεν έχει ωφέλιμο βιολογικό ρόλο και μπορεί να συσσωρεύεται στο σώμα. Η έκθεση σε κάδμιο και στις ενώσεις του μπορεί να βλάψει όργανα και να προκαλέσει καρκίνο.',
+      'Cadmium has no known biological role in humans and is toxic and carcinogenic, although some marine diatoms use cadmium as a cofactor in a specialized carbonic anhydrase enzyme when zinc is scarce.',
+      'Kadmium har ingen känd biologisk roll hos människor och är giftigt och cancerframkallande, även om vissa marina kiselalger använder kadmium som kofaktor i ett specialiserat kolsyraanhydrasenzym när zink är en bristvara.',
+      'Το κάδμιο δεν έχει γνωστό βιολογικό ρόλο στον άνθρωπο και είναι τοξικό και καρκινογόνο, αν και ορισμένα θαλάσσια διάτομα χρησιμοποιούν κάδμιο ως συμπαράγοντα σε εξειδικευμένο ένζυμο καρβονικής ανυδράσης όταν ο ψευδάργυρος σπανίζει.',
     ],
     'established',
     [
@@ -262,7 +264,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Kadmium används i nickel-kadmiumbatterier, pigment, beläggningar och vissa neutronabsorberande reaktordelar, även om många användningar är begränsade på grund av giftigheten.',
       'Το κάδμιο χρησιμοποιείται σε μπαταρίες νικελίου-καδμίου, χρωστικές, επικαλύψεις και ορισμένα εξαρτήματα αντιδραστήρων που απορροφούν νετρόνια, αν και πολλές χρήσεις περιορίζονται λόγω της τοξικότητάς του.',
     ],
-    { natural: ['usgs', 'rsc'], biological: ['cdc-atsdr', 'rsc'], uses: ['usgs', 'rsc'] },
+    { natural: ['usgs', 'rsc'], biological: ['lane-2005', 'cdc-atsdr', 'rsc'], uses: ['usgs', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     49,
@@ -406,7 +409,7 @@ export const elementContexts41To80: ElementContext[] = [
       'Xenon är en spårkomponent i jordens atmosfär och separeras vid framställning av flytande syre och kväve ur luft.',
       'Το ξένον αποτελεί ιχνοσυστατικό της ατμόσφαιρας της Γης και διαχωρίζεται κατά την παραγωγή υγρού οξυγόνου και αζώτου από τον αέρα.',
     ],
-    'common',
+    'rare',
     [
       'Atmospheric xenon exists as uncombined, single atoms, although its concentration is extremely low.',
       'Xenon i atmosfären finns som obundna enskilda atomer, även om halten är ytterst låg.',
@@ -424,6 +427,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Xenon används i högintensiva lampor, jonmotorer för rymdfarkoster och specialiserad anestesi. Xenondifluorid används för att etsa kisel.',
       'Το ξένον χρησιμοποιείται σε λαμπτήρες υψηλής έντασης, ιοντικούς προωθητήρες διαστημοπλοίων και εξειδικευμένη αναισθησία. Το διφθοριούχο ξένον χρησιμοποιείται για τη χάραξη πυριτίου.',
     ],
+    {},
+    '2026-12-29',
   ),
   elementContext(
     55,
@@ -492,11 +497,11 @@ export const elementContexts41To80: ElementContext[] = [
       'På grund av sin reaktivitet förekommer lantan inte obundet i naturen.',
       'Λόγω της δραστικότητάς του, το λανθάνιο δεν απαντά ελεύθερο στη φύση.',
     ],
-    'none-known',
+    'present',
     [
-      'Lanthanum has no known biological role.',
-      'Lantan har ingen känd biologisk roll.',
-      'Το λανθάνιο δεν έχει γνωστό βιολογικό ρόλο.',
+      'Lanthanum is not essential in humans, but La³⁺ ions act as essential catalytic cofactors in XoxF-type methanol dehydrogenase enzymes of methylotrophic bacteria.',
+      'Lantan är inte livsnödvändigt för människor, men La³⁺-joner fungerar som nödvändiga katalytiska kofaktorer i XoxF-metanoldehydrogenasenzymer hos metylotrofa bakterier.',
+      'Το λανθάνιο δεν είναι απαραίτητο στον άνθρωπο, αλλά τα ιόντα La³⁺ δρουν ως απαραίτητοι καταλυτικοί συμπαράγοντες σε ένζυμα μεθανολικής αφυδρογονάσης τύπου XoxF μεθυλοτροφικών βακτηρίων.',
     ],
     'established',
     [
@@ -504,7 +509,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Lantanföreningar används i optiskt glas och katalysatorer, medan lantanhaltiga legeringar används i nickel-metallhydridbatterier och för vätgaslagring.',
       'Οι ενώσεις λανθανίου χρησιμοποιούνται σε οπτικό γυαλί και καταλύτες, ενώ κράματα που περιέχουν λανθάνιο χρησιμοποιούνται σε μπαταρίες νικελίου-υδριδίου μετάλλου και στην αποθήκευση υδρογόνου.',
     ],
-    { natural: ['usgs', 'rsc'], uses: ['usgs', 'rsc'] },
+    { natural: ['usgs', 'rsc'], biological: ['pol-2014', 'rsc'], uses: ['usgs', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     58,
@@ -519,11 +525,11 @@ export const elementContexts41To80: ElementContext[] = [
       'Det reaktiva ceriumet förekommer inte naturligt som obunden metall.',
       'Το δραστικό δημήτριο δεν απαντά φυσικά ως ελεύθερο μέταλλο.',
     ],
-    'none-known',
+    'present',
     [
-      'Cerium has no known biological role.',
-      'Cerium har ingen känd biologisk roll.',
-      'Το δημήτριο δεν έχει γνωστό βιολογικό ρόλο.',
+      'Cerium is not essential in humans, but Ce³⁺ ions serve as essential catalytic cofactors in XoxF-type methanol dehydrogenase enzymes of methylotrophic bacteria.',
+      'Cerium är inte livsnödvändigt för människor, men Ce³⁺-joner fungerar som nödvändiga katalytiska kofaktorer i XoxF-metanoldehydrogenasenzymer hos metylotrofa bakterier.',
+      'Το δημήτριο δεν είναι απαραίτητο στον άνθρωπο, αλλά τα ιόντα Ce³⁺ χρησιμεύουν ως απαραίτητοι καταλυτικοί συμπαράγοντες σε ένζυμα μεθανολικής αφυδρογονάσης τύπου XoxF μεθυλοτροφικών βακτηρίων.',
     ],
     'established',
     [
@@ -531,7 +537,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Ceriumoxid används för glaspolering och i fordonskatalysatorer. Ceriumrik mischmetall används i tändarstenar.',
       'Το οξείδιο του δημητρίου χρησιμοποιείται στη στίλβωση γυαλιού και σε καταλυτικούς μετατροπείς οχημάτων. Μισμέταλλο πλούσιο σε δημήτριο χρησιμοποιείται σε πυρόλιθους αναπτήρων.',
     ],
-    { natural: ['usgs', 'rsc'], uses: ['usgs', 'rsc'] },
+    { natural: ['usgs', 'rsc'], biological: ['pol-2014', 'rsc'], uses: ['usgs', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     59,
@@ -546,11 +553,11 @@ export const elementContexts41To80: ElementContext[] = [
       'Det förekommer inte som obundet praseodym i naturen.',
       'Δεν απαντά στη φύση ως ελεύθερο πρασεοδύμιο.',
     ],
-    'none-known',
+    'present',
     [
-      'Praseodymium has no known biological role.',
-      'Praseodym har ingen känd biologisk roll.',
-      'Το πρασεοδύμιο δεν έχει γνωστό βιολογικό ρόλο.',
+      'Praseodymium is not essential in humans, but Pr³⁺ ions can serve as essential catalytic cofactors in XoxF-type methanol dehydrogenase enzymes of methylotrophic bacteria.',
+      'Praseodym är inte livsnödvändigt för människor, men Pr³⁺-joner kan fungera som nödvändiga katalytiska kofaktorer i XoxF-metanoldehydrogenasenzymer hos metylotrofa bakterier.',
+      'Το πρασεοδύμιο δεν είναι απαραίτητο στον άνθρωπο, αλλά τα ιόντα Pr³⁺ μπορούν να δρουν ως απαραίτητοι καταλυτικοί συμπαράγοντες σε ένζυμα μεθανολικής αφυδρογονάσης τύπου XoxF μεθυλοτροφικών βακτηρίων.',
     ],
     'established',
     [
@@ -558,7 +565,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Praseodym används i permanentmagneter och starka magnesiumlegeringar. Dess föreningar färgar glas och filtrerar starkt gult och infrarött ljus.',
       'Το πρασεοδύμιο χρησιμοποιείται σε μόνιμους μαγνήτες και κράματα μαγνησίου υψηλής αντοχής. Οι ενώσεις του χρωματίζουν γυαλί και φιλτράρουν έντονο κίτρινο και υπέρυθρο φως.',
     ],
-    { natural: ['usgs', 'rsc'], uses: ['usgs', 'rsc'] },
+    { natural: ['usgs', 'rsc'], biological: ['pol-2014', 'rsc'], uses: ['usgs', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     60,
@@ -573,11 +581,11 @@ export const elementContexts41To80: ElementContext[] = [
       'Det reaktiva neodymet förekommer inte naturligt som obunden metall.',
       'Το δραστικό νεοδύμιο δεν απαντά φυσικά ως ελεύθερο μέταλλο.',
     ],
-    'none-known',
+    'present',
     [
-      'Neodymium has no known biological role.',
-      'Neodym har ingen känd biologisk roll.',
-      'Το νεοδύμιο δεν έχει γνωστό βιολογικό ρόλο.',
+      'Neodymium is not essential in humans, but Nd³⁺ ions can serve as essential catalytic cofactors in XoxF-type methanol dehydrogenase enzymes of methylotrophic bacteria.',
+      'Neodym är inte livsnödvändigt för människor, men Nd³⁺-joner kan fungera som nödvändiga katalytiska kofaktorer i XoxF-metanoldehydrogenasenzymer hos metylotrofa bakterier.',
+      'Το νεοδύμιο δεν είναι απαραίτητο στον άνθρωπο, αλλά τα ιόντα Nd³⁺ μπορούν να δρουν ως απαραίτητοι καταλυτικοί συμπαράγοντες σε ένζυμα μεθανολικής αφυδρογονάσης τύπου XoxF μεθυλοτροφικών βακτηρίων.',
     ],
     'established',
     [
@@ -585,7 +593,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Neodym-järn-borlegeringar bildar starka permanentmagneter som används i motorer, högtalare och vindkraftverk. Neodym används också i lasrar.',
       'Τα κράματα νεοδυμίου-σιδήρου-βορίου σχηματίζουν ισχυρούς μόνιμους μαγνήτες που χρησιμοποιούνται σε κινητήρες, ηχεία και ανεμογεννήτριες. Το νεοδύμιο χρησιμοποιείται επίσης σε λέιζερ.',
     ],
-    { natural: ['usgs', 'rsc'], uses: ['usgs', 'rsc'] },
+    { natural: ['usgs', 'rsc'], biological: ['pol-2014', 'rsc'], uses: ['usgs', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     61,
@@ -608,11 +617,12 @@ export const elementContexts41To80: ElementContext[] = [
     ],
     'specialized',
     [
-      'Promethium-147 is used in specialised beta sources, including thickness gauges and some long-lived power sources; most promethium work is scientific.',
-      'Prometium-147 används i specialiserade betakällor, bland annat tjockleksmätare och vissa långlivade strömkällor. Det mesta arbetet med prometium är vetenskapligt.',
-      'Το προμήθειο-147 χρησιμοποιείται σε εξειδικευμένες πηγές βήτα, όπως μετρητές πάχους και ορισμένες πηγές ενέργειας μεγάλης διάρκειας. Οι περισσότερες εφαρμογές του προμηθείου είναι ερευνητικές.',
+      'Promethium-147 (half-life 2.62 years) is used in specialised beta sources, including thickness gauges and compact betavoltaic power sources; most promethium work is scientific.',
+      'Prometium-147 (halveringstid 2,62 år) används i specialiserade betakällor, bland annat tjockleksmätare och kompakta betavoltaiska strömkällor. Det mesta arbetet med prometium är vetenskapligt.',
+      'Το προμήθειο-147 (χρόνος ημιζωής 2,62 έτη) χρησιμοποιείται σε εξειδικευμένες πηγές βήτα, όπως μετρητές πάχους και συμπαγείς βηταβολταϊκές πηγές ενέργειας. Οι περισσότερες εφαρμογές του προμηθείου είναι ερευνητικές.',
     ],
-    { natural: ['pubchem', 'rsc'], native: ['pubchem', 'rsc'], uses: ['doe', 'rsc'] },
+    { natural: ['pubchem', 'rsc'], native: ['pubchem', 'rsc'], uses: ['nubase-2020', 'doe', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     62,
@@ -627,11 +637,11 @@ export const elementContexts41To80: ElementContext[] = [
       'Det förekommer inte som obundet samarium i naturen.',
       'Δεν απαντά στη φύση ως ελεύθερο σαμάριο.',
     ],
-    'none-known',
+    'present',
     [
-      'Samarium has no known biological role.',
-      'Samarium har ingen känd biologisk roll.',
-      'Το σαμάριο δεν έχει γνωστό βιολογικό ρόλο.',
+      'Samarium is not essential in humans, though some methylotrophic bacteria can use Sm³⁺ as a less efficient cofactor in lanthanide-dependent methanol dehydrogenases.',
+      'Samarium är inte livsnödvändigt för människor, även om vissa metylotrofa bakterier kan använda Sm³⁺ som en mindre effektiv kofaktor i lantanoidberoende metanoldehydrogenaser.',
+      'Το σαμάριο δεν είναι απαραίτητο στον άνθρωπο, αν και ορισμένα μεθυλοτροφικά βακτήρια μπορούν να χρησιμοποιήσουν ιόντα Sm³⁺ ως λιγότερο αποδοτικό συμπαράγοντα σε λανθανιδοεξαρτώμενες μεθανολικές αφυδρογονάσες.',
     ],
     'established',
     [
@@ -639,7 +649,8 @@ export const elementContexts41To80: ElementContext[] = [
       'Samarium-koboltlegeringar bildar permanentmagneter som behåller magnetismen vid höga temperaturer. Samariumföreningar absorberar också neutroner i reaktorer.',
       'Τα κράματα σαμαρίου-κοβαλτίου σχηματίζουν μόνιμους μαγνήτες που διατηρούν τον μαγνητισμό τους σε υψηλές θερμοκρασίες. Ενώσεις σαμαρίου απορροφούν επίσης νετρόνια σε αντιδραστήρες.',
     ],
-    { natural: ['usgs', 'rsc'], uses: ['usgs', 'rsc'] },
+    { natural: ['usgs', 'rsc'], biological: ['pol-2014', 'rsc'], uses: ['usgs', 'rsc'] },
+    '2026-12-29',
   ),
   elementContext(
     63,
@@ -663,8 +674,8 @@ export const elementContexts41To80: ElementContext[] = [
     'established',
     [
       'Europium compounds make red and blue phosphors in displays and lamps and provide fluorescent security marks on euro banknotes.',
-      'Europiumföreningar ger röda och blå fosforer i bildskärmar och lampor samt fluorescerande säkerhetsmärken på eurosedlar.',
-      'Οι ενώσεις ευρωπίου παράγουν κόκκινους και μπλε φωσφόρους σε οθόνες και λαμπτήρες και φθορίζοντα σημάδια ασφαλείας στα χαρτονομίσματα ευρώ.',
+      'Europiumföreningar ger röda och blå luminoforer i bildskärmar och lampor samt fluorescerande säkerhetsmärken på eurosedlar.',
+      'Οι ενώσεις ευρωπίου παράγουν κόκκινα και μπλε φωσφορίζοντα υλικά σε οθόνες και λαμπτήρες και φθορίζοντα σημάδια ασφαλείας στα χαρτονομίσματα ευρώ.',
     ],
     { natural: ['usgs', 'rsc'], uses: ['usgs', 'rsc'] },
   ),
@@ -690,8 +701,8 @@ export const elementContexts41To80: ElementContext[] = [
     'specialized',
     [
       'Gadolinium compounds are used in some MRI contrast agents and neutron-absorbing materials; gadolinium is also used in magnets and phosphors.',
-      'Gadoliniumföreningar används i vissa MR-kontrastmedel och neutronabsorberande material. Gadolinium används också i magneter och fosforer.',
-      'Οι ενώσεις γαδολινίου χρησιμοποιούνται σε ορισμένα σκιαγραφικά MRI και σε υλικά απορρόφησης νετρονίων. Το γαδολίνιο χρησιμοποιείται επίσης σε μαγνήτες και φωσφόρους.',
+      'Gadoliniumföreningar används i vissa MR-kontrastmedel och neutronabsorberande material. Gadolinium används också i magneter och luminoforer.',
+      'Οι ενώσεις γαδολινίου χρησιμοποιούνται σε ορισμένα σκιαγραφικά MRI και σε υλικά απορρόφησης νετρονίων. Το γαδολίνιο χρησιμοποιείται επίσης σε μαγνήτες και φωσφορίζοντα υλικά.',
     ],
     { biological: ['pubchem', 'rsc'], uses: ['pubchem', 'rsc'] },
   ),
@@ -717,8 +728,8 @@ export const elementContexts41To80: ElementContext[] = [
     'established',
     [
       'Terbium compounds provide green phosphors in lamps and displays, while terbium alloys are used in magnetostrictive sensors and actuators.',
-      'Terbiumföreningar ger gröna fosforer i lampor och bildskärmar, medan terbiumlegeringar används i magnetostriktiva sensorer och ställdon.',
-      'Οι ενώσεις τερβίου δίνουν πράσινους φωσφόρους σε λαμπτήρες και οθόνες, ενώ κράματα τερβίου χρησιμοποιούνται σε μαγνητοσυστολικούς αισθητήρες και ενεργοποιητές.',
+      'Terbiumföreningar ger gröna luminoforer i lampor och bildskärmar, medan terbiumlegeringar används i magnetostriktiva sensorer och ställdon.',
+      'Οι ενώσεις τερβίου δίνουν πράσινα φωσφορίζοντα υλικά σε λαμπτήρες και οθόνες, ενώ κράματα τερβίου χρησιμοποιούνται σε μαγνητοσυστολικούς αισθητήρες και ενεργοποιητές.',
     ],
     { natural: ['usgs', 'rsc'], uses: ['usgs', 'rsc'] },
   ),
@@ -886,7 +897,7 @@ export const elementContexts41To80: ElementContext[] = [
     [
       'Hafnium occurs with zirconium in zircon (ZrSiO4) and related minerals and is recovered during zirconium refining.',
       'Hafnium förekommer tillsammans med zirkonium i zirkon (ZrSiO4) och besläktade mineral och utvinns vid zirkoniumraffinering.',
-      'Το άφνιο απαντά μαζί με το ζιρκόνιο στον ζιρκόνιο (ZrSiO4) και σε συγγενή ορυκτά και ανακτάται κατά τη διύλιση του ζιρκονίου.',
+      'Το άφνιο απαντά μαζί με το ζιρκόνιο στο ορυκτό ζιρκόνιο (ζιρκόν, ZrSiO4) και σε συγγενή ορυκτά και ανακτάται κατά τη διύλιση του ζιρκονίου.',
     ],
     'not-found-free',
     [
