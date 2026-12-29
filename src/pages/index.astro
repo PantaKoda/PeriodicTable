@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro'
 import { categoryLabels, elements, type Category } from '../data/elements'
 import '../data/element-context'
+import '../data/element-physics'
 import { languageLabels } from '../data/i18n'
 import '../styles/global.css'
 
@@ -36,9 +37,6 @@ const initial = elements.find((element) => element.number === 6)!
             </button>
           ))}
         </div>
-        <button id="random-element" class="brutal-button" type="button">
-          <span id="random-label">Surprise me</span> <span aria-hidden="true">↗</span>
-        </button>
       </div>
     </section>
 
@@ -140,6 +138,25 @@ const initial = elements.find((element) => element.number === 6)!
         <button class="details-close" id="close-details" type="button" aria-label="Close details">×</button>
       </header>
       <div class="details-content">
+        <section class="details-physics" aria-labelledby="physics-title">
+          <h3 class="sr-only" id="physics-title">Physical properties</h3>
+          <dl class="physics-grid">
+            <div><dt id="phys-config-label">Electron config</dt><dd id="phys-config"></dd></div>
+            <div><dt id="phys-melt-label">Melt / Boil (1 atm)</dt><dd id="phys-melt"></dd></div>
+            <div><dt id="phys-density-label">Density</dt><dd id="phys-density"></dd></div>
+            <div><dt id="phys-ion-label">1st Ionization</dt><dd id="phys-ion"></dd></div>
+            <div><dt id="phys-crystal-label">Crystal structure</dt><dd id="phys-crystal"></dd></div>
+            <div><dt id="phys-mag-label">Magnetism</dt><dd id="phys-mag"></dd></div>
+          </dl>
+        </section>
+        <section class="context-section" id="phase-transitions-section" hidden>
+          <span class="context-icon" aria-hidden="true">Φ</span>
+          <div>
+            <h3 id="phase-transitions-title">Phase transitions &amp; statistical physics</h3>
+            <ul class="physics-chips" id="phase-transitions-chips"></ul>
+            <p id="details-phase-transitions"></p>
+          </div>
+        </section>
         <section class="context-section">
           <span class="context-icon" aria-hidden="true">⌁</span>
           <div><h3 id="occurrence-title">Occurrence in nature</h3><p id="details-occurrence"></p></div>
@@ -169,6 +186,7 @@ const initial = elements.find((element) => element.number === 6)!
 
   <script>
     import { elementContextByNumber } from '../data/element-context'
+    import { elementPhysicsByNumber, type ElementPhysics } from '../data/element-physics'
     import { contextSourceById, sourceUrl } from '../data/context-sources'
     import { elements } from '../data/elements'
     import {
@@ -176,6 +194,9 @@ const initial = elements.find((element) => element.number === 6)!
       getElementName,
       languageLabels,
       localizedCategories,
+      localizedCrystals,
+      localizedDensityNotes,
+      localizedMagnetism,
       ui,
       type Language,
     } from '../data/i18n'
@@ -208,7 +229,6 @@ const initial = elements.find((element) => element.number === 6)!
 
     const text = {
       searchLabel: document.querySelector<HTMLElement>('#search-label')!,
-      random: document.querySelector<HTMLElement>('#random-label')!,
       currentElement: document.querySelector<HTMLElement>('#current-element-label')!,
       atomicMass: document.querySelector<HTMLElement>('#atomic-mass-label')!,
       group: document.querySelector<HTMLElement>('#group-label')!,
@@ -228,6 +248,23 @@ const initial = elements.find((element) => element.number === 6)!
       symbol: document.querySelector<HTMLElement>('#details-symbol')!,
       category: document.querySelector<HTMLElement>('#details-category')!,
       name: document.querySelector<HTMLElement>('#details-name')!,
+      physicsTitle: document.querySelector<HTMLElement>('#physics-title')!,
+      configLabel: document.querySelector<HTMLElement>('#phys-config-label')!,
+      config: document.querySelector<HTMLElement>('#phys-config')!,
+      meltLabel: document.querySelector<HTMLElement>('#phys-melt-label')!,
+      melt: document.querySelector<HTMLElement>('#phys-melt')!,
+      densityLabel: document.querySelector<HTMLElement>('#phys-density-label')!,
+      density: document.querySelector<HTMLElement>('#phys-density')!,
+      ionLabel: document.querySelector<HTMLElement>('#phys-ion-label')!,
+      ion: document.querySelector<HTMLElement>('#phys-ion')!,
+      crystalLabel: document.querySelector<HTMLElement>('#phys-crystal-label')!,
+      crystal: document.querySelector<HTMLElement>('#phys-crystal')!,
+      magLabel: document.querySelector<HTMLElement>('#phys-mag-label')!,
+      mag: document.querySelector<HTMLElement>('#phys-mag')!,
+      phaseSection: document.querySelector<HTMLElement>('#phase-transitions-section')!,
+      phaseTitle: document.querySelector<HTMLElement>('#phase-transitions-title')!,
+      phaseChips: document.querySelector<HTMLUListElement>('#phase-transitions-chips')!,
+      phaseText: document.querySelector<HTMLElement>('#details-phase-transitions')!,
       occurrenceTitle: document.querySelector<HTMLElement>('#occurrence-title')!,
       occurrence: document.querySelector<HTMLElement>('#details-occurrence')!,
       nativeTitle: document.querySelector<HTMLElement>('#native-title')!,
@@ -278,10 +315,39 @@ const initial = elements.find((element) => element.number === 6)!
       showCard(card, scroll)
     }
 
+    function formatTemp(kelvin: number, locale: string): string {
+      const k = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(kelvin)
+      const c = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(kelvin - 273.15)
+      return `${k} K (${c} °C)`
+    }
+
+    function formatMeltBoil(physics: ElementPhysics, locale: string, strings: (typeof ui)[Language]): string {
+      if (physics.meltingNote === 'no-solid-1atm') {
+        const boil = physics.boilingK !== null ? formatTemp(physics.boilingK, locale) : '—'
+        return `${strings.noSolid1Atm} / ${boil}`
+      }
+      if (physics.meltingNote === 'sublimes') {
+        const sub = physics.boilingK !== null ? formatTemp(physics.boilingK, locale) : '—'
+        return `${strings.sublimesAt} ${sub}`
+      }
+      if (physics.meltingK === null && physics.boilingK === null) return strings.notMeasured
+      const fmtShort = (k: number) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(k)} K`
+      const fmtC = (k: number) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(k - 273.15)} °C`
+      if (physics.meltingK !== null && physics.boilingK !== null) {
+        return `${fmtShort(physics.meltingK)} / ${fmtShort(physics.boilingK)} (${fmtC(physics.meltingK)} / ${fmtC(physics.boilingK)})`
+      }
+      if (physics.meltingK !== null) return `${formatTemp(physics.meltingK, locale)} / —`
+      return `— / ${formatTemp(physics.boilingK!, locale)}`
+    }
+
     function renderDetails(atomicNumber: number) {
       const element = elements[atomicNumber - 1]
       const context = elementContextByNumber[atomicNumber]
+      const physics = elementPhysicsByNumber[atomicNumber]
       const strings = ui[currentLanguage]
+      const locale = currentLanguage === 'sv' ? 'sv-SE' : currentLanguage === 'el' ? 'el-GR' : 'en-GB'
+      const numFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 })
+
       detailFields.number.textContent = String(atomicNumber)
       detailFields.symbol.textContent = element.symbol
       detailFields.category.textContent = localizedCategories[currentLanguage][element.category]
@@ -289,6 +355,66 @@ const initial = elements.find((element) => element.number === 6)!
       const categoryClasses = Object.keys(localizedCategories.en).map((category) => `category-${category}`)
       detailsHeader.classList.remove(...categoryClasses)
       detailsHeader.classList.add(`category-${element.category}`)
+
+      detailFields.physicsTitle.textContent = strings.physicalProperties
+      detailFields.configLabel.textContent = strings.electronConfig
+      detailFields.config.textContent = physics.electronConfig
+      detailFields.meltLabel.textContent = strings.meltingBoiling
+      detailFields.melt.textContent = formatMeltBoil(physics, locale, strings)
+      detailFields.densityLabel.textContent = strings.density
+      if (physics.density) {
+        const note = physics.density.note ? ` (${localizedDensityNotes[currentLanguage][physics.density.note]})` : ''
+        detailFields.density.textContent = `${numFmt.format(physics.density.value)} ${physics.density.unit}${note}`
+      } else {
+        detailFields.density.textContent = strings.notMeasured
+      }
+      detailFields.ionLabel.textContent = strings.ionizationEnergy
+      detailFields.ion.textContent =
+        physics.ionizationEv !== null ? `${numFmt.format(physics.ionizationEv)} eV` : strings.notMeasured
+      detailFields.crystalLabel.textContent = strings.crystalStructure
+      detailFields.crystal.textContent = localizedCrystals[currentLanguage][physics.crystal]
+
+      const showIsotopeInMagSlot = physics.magnetism === 'unknown' && Boolean(physics.longestIsotope)
+      if (showIsotopeInMagSlot && physics.longestIsotope) {
+        detailFields.magLabel.textContent = strings.longestIsotope
+        detailFields.mag.textContent = `${physics.longestIsotope.symbol} · ${physics.longestIsotope.halfLife} (${physics.longestIsotope.mode})`
+      } else {
+        detailFields.magLabel.textContent = strings.magnetism
+        detailFields.mag.textContent = localizedMagnetism[currentLanguage][physics.magnetism]
+      }
+
+      const chips: string[] = []
+      if (physics.superconductingTcK !== undefined) {
+        chips.push(`${strings.superconductorLabel}: ${numFmt.format(physics.superconductingTcK)} K`)
+      }
+      if (physics.magneticCriticalK) {
+        const label = physics.magneticCriticalK.kind === 'TC' ? strings.curieLabel : strings.neelLabel
+        chips.push(`${label}: ${numFmt.format(physics.magneticCriticalK.kelvin)} K`)
+      }
+      if (physics.debyeK !== undefined) {
+        chips.push(`${strings.debyeLabel}: ${numFmt.format(physics.debyeK)} K`)
+      }
+      if (!showIsotopeInMagSlot && physics.longestIsotope) {
+        chips.push(
+          `${strings.isotopeLabel}: ${physics.longestIsotope.symbol} (${physics.longestIsotope.halfLife}, ${physics.longestIsotope.mode})`,
+        )
+      }
+
+      const phaseNote = physics.phaseTransition?.[currentLanguage] ?? ''
+      const hasPhaseInfo = chips.length > 0 || Boolean(phaseNote)
+      detailFields.phaseSection.hidden = !hasPhaseInfo
+      detailFields.phaseTitle.textContent = strings.phaseTransitions
+      detailFields.phaseChips.hidden = chips.length === 0
+      detailFields.phaseChips.replaceChildren(
+        ...chips.map((label) => {
+          const item = document.createElement('li')
+          item.textContent = label
+          return item
+        }),
+      )
+      detailFields.phaseText.hidden = !phaseNote
+      detailFields.phaseText.textContent = phaseNote
+
       detailFields.occurrenceTitle.textContent = strings.occurrenceInNature
       detailFields.occurrence.textContent = context.naturalOccurrence.text[currentLanguage]
       detailFields.nativeTitle.textContent = strings.freeFormInNature
@@ -299,7 +425,6 @@ const initial = elements.find((element) => element.number === 6)!
       detailFields.uses.textContent = context.commonUses.text[currentLanguage]
       detailFields.sourcesTitle.textContent = strings.sources
 
-      const locale = currentLanguage === 'sv' ? 'sv-SE' : currentLanguage === 'el' ? 'el-GR' : 'en-GB'
       const reviewedDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
         new Date(`${context.reviewedAt}T12:00:00Z`),
       )
@@ -307,6 +432,7 @@ const initial = elements.find((element) => element.number === 6)!
 
       const sourceIds = Array.from(
         new Set([
+          ...physics.sourceIds,
           ...context.naturalOccurrence.sourceIds,
           ...context.nativeOccurrence.sourceIds,
           ...context.biologicalRole.sourceIds,
@@ -362,7 +488,6 @@ const initial = elements.find((element) => element.number === 6)!
       text.searchLabel.textContent = strings.searchLabel
       search.setAttribute('aria-label', strings.searchLabel)
       search.placeholder = strings.searchPlaceholder
-      text.random.textContent = strings.surprise
       text.currentElement.textContent = lockedCard ? strings.lockedElement : strings.currentElement
       text.atomicMass.textContent = strings.atomicMass
       text.group.textContent = strings.group
@@ -449,14 +574,6 @@ const initial = elements.find((element) => element.number === 6)!
       filters.forEach((item) => item.setAttribute('aria-pressed', 'false'))
       applyVisibility()
       search.focus()
-    })
-
-    document.querySelector<HTMLButtonElement>('#random-element')!.addEventListener('click', () => {
-      const visibleCards = cards.filter((card) => !card.classList.contains('is-muted'))
-      const pool = visibleCards.length ? visibleCards : cards
-      const randomCard = pool[Math.floor(Math.random() * pool.length)]
-      lockCard(randomCard, true)
-      randomCard.focus({ preventScroll: true })
     })
 
     document.querySelector<HTMLButtonElement>('#open-details')!.addEventListener('click', () => {

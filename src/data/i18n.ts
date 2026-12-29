@@ -1,4 +1,5 @@
 import { categoryLabels, type Category, type ElementData } from './elements'
+import type { CrystalStructure, ElementDensity, MagneticOrder } from './element-physics'
 
 export type Language = 'en' | 'sv' | 'el'
 
@@ -8,7 +9,6 @@ interface UiStrings {
   language: string
   searchLabel: string
   searchPlaceholder: string
-  surprise: string
   currentElement: string
   lockedElement: string
   atomicMass: string
@@ -35,6 +35,23 @@ interface UiStrings {
   commonUses: string
   sources: string
   reviewedOn: string
+  physicalProperties: string
+  electronConfig: string
+  meltingBoiling: string
+  density: string
+  ionizationEnergy: string
+  crystalStructure: string
+  magnetism: string
+  longestIsotope: string
+  phaseTransitions: string
+  notMeasured: string
+  noSolid1Atm: string
+  sublimesAt: string
+  superconductorLabel: string
+  curieLabel: string
+  neelLabel: string
+  debyeLabel: string
+  isotopeLabel: string
 }
 
 export const languageLabels: Record<Language, string> = {
@@ -50,7 +67,6 @@ export const ui: Record<Language, UiStrings> = {
     language: 'Language',
     searchLabel: 'Search elements',
     searchPlaceholder: 'Search name, symbol, or number…',
-    surprise: 'Surprise me',
     currentElement: 'CURRENT ELEMENT',
     lockedElement: 'LOCKED ELEMENT',
     atomicMass: 'Atomic weight',
@@ -78,6 +94,23 @@ export const ui: Record<Language, UiStrings> = {
     commonUses: 'Common uses',
     sources: 'Sources',
     reviewedOn: 'Reviewed',
+    physicalProperties: 'Physical properties',
+    electronConfig: 'Electron config',
+    meltingBoiling: 'Melt / Boil (1 atm)',
+    density: 'Density',
+    ionizationEnergy: '1st Ionization',
+    crystalStructure: 'Crystal structure',
+    magnetism: 'Magnetism',
+    longestIsotope: 'Longest isotope',
+    phaseTransitions: 'Phase transitions & statistical physics',
+    notMeasured: 'Not measured',
+    noSolid1Atm: 'No solid (1 atm)',
+    sublimesAt: 'Sublimes',
+    superconductorLabel: 'Superconductor Tc',
+    curieLabel: 'Curie TC',
+    neelLabel: 'Néel TN',
+    debyeLabel: 'Debye ΘD',
+    isotopeLabel: 'Longest isotope',
   },
   sv: {
     pageTitle: 'Periodiska systemet — Utforska grundämnena',
@@ -85,7 +118,6 @@ export const ui: Record<Language, UiStrings> = {
     language: 'Språk',
     searchLabel: 'Sök bland grundämnen',
     searchPlaceholder: 'Sök efter namn, symbol eller atomnummer…',
-    surprise: 'Överraska mig',
     currentElement: 'AKTUELLT GRUNDÄMNE',
     lockedElement: 'LÅST GRUNDÄMNE',
     atomicMass: 'Atomvikt',
@@ -113,6 +145,23 @@ export const ui: Record<Language, UiStrings> = {
     commonUses: 'Vanliga användningsområden',
     sources: 'Källor',
     reviewedOn: 'Granskad',
+    physicalProperties: 'Fysikaliska egenskaper',
+    electronConfig: 'Elektronkonfiguration',
+    meltingBoiling: 'Smält / Kok (1 atm)',
+    density: 'Densitet',
+    ionizationEnergy: '1:a jonisering',
+    crystalStructure: 'Kristallstruktur',
+    magnetism: 'Magnetism',
+    longestIsotope: 'Längst levande isotop',
+    phaseTransitions: 'Fasövergångar & statistisk fysik',
+    notMeasured: 'Ej uppmätt',
+    noSolid1Atm: 'Ej fast (1 atm)',
+    sublimesAt: 'Sublimerar',
+    superconductorLabel: 'Supraledare Tc',
+    curieLabel: 'Curie TC',
+    neelLabel: 'Néel TN',
+    debyeLabel: 'Debye ΘD',
+    isotopeLabel: 'Längst levande isotop',
   },
   el: {
     pageTitle: 'Περιοδικός πίνακας — Εξερεύνησε τα στοιχεία',
@@ -120,7 +169,6 @@ export const ui: Record<Language, UiStrings> = {
     language: 'Γλώσσα',
     searchLabel: 'Αναζήτηση στοιχείων',
     searchPlaceholder: 'Αναζήτηση με όνομα, σύμβολο ή ατομικό αριθμό…',
-    surprise: 'Έκπληξέ με',
     currentElement: 'ΤΡΕΧΟΝ ΣΤΟΙΧΕΙΟ',
     lockedElement: 'ΚΛΕΙΔΩΜΕΝΟ ΣΤΟΙΧΕΙΟ',
     atomicMass: 'Ατομικό βάρος',
@@ -148,7 +196,102 @@ export const ui: Record<Language, UiStrings> = {
     commonUses: 'Συνήθεις χρήσεις',
     sources: 'Πηγές',
     reviewedOn: 'Ελέγχθηκε',
+    physicalProperties: 'Φυσικές ιδιότητες',
+    electronConfig: 'Ηλεκτρονική δομή',
+    meltingBoiling: 'Τήξη / Βρασμός (1 atm)',
+    density: 'Πυκνότητα',
+    ionizationEnergy: '1ος ιονισμός',
+    crystalStructure: 'Κρυσταλλική δομή',
+    magnetism: 'Μαγνητισμός',
+    longestIsotope: 'Μακροβιότερο ισότοπο',
+    phaseTransitions: 'Μεταβάσεις φάσης & στατιστική φυσική',
+    notMeasured: 'Μη μετρημένο',
+    noSolid1Atm: 'Χωρίς στερεό (1 atm)',
+    sublimesAt: 'Εξάχνωση',
+    superconductorLabel: 'Υπεραγωγός Tc',
+    curieLabel: 'Curie TC',
+    neelLabel: 'Néel TN',
+    debyeLabel: 'Debye ΘD',
+    isotopeLabel: 'Μακροβιότερο ισότοπο',
   },
+}
+
+export const localizedCrystals: Record<Language, Record<CrystalStructure, string>> = {
+  en: {
+    fcc: 'Face-centered cubic (fcc)',
+    bcc: 'Body-centered cubic (bcc)',
+    hcp: 'Hexagonal close-packed (hcp)',
+    dhcp: 'Double hexagonal (dhcp)',
+    diamond: 'Diamond cubic',
+    sc: 'Simple cubic (sc)',
+    orthorhombic: 'Orthorhombic',
+    tetragonal: 'Tetragonal',
+    rhombohedral: 'Rhombohedral',
+    monoclinic: 'Monoclinic',
+    hexagonal: 'Hexagonal',
+    cubic: 'Cubic',
+    unknown: 'Not measured',
+  },
+  sv: {
+    fcc: 'Ytcentrerad kubisk (fcc)',
+    bcc: 'Rymdcentrerad kubisk (bcc)',
+    hcp: 'Hexagonal tätpackad (hcp)',
+    dhcp: 'Dubbel hexagonal (dhcp)',
+    diamond: 'Diamantkubisk',
+    sc: 'Enkel kubisk (sc)',
+    orthorhombic: 'Ortorombisk',
+    tetragonal: 'Tetragonal',
+    rhombohedral: 'Romboedrisk',
+    monoclinic: 'Monoklin',
+    hexagonal: 'Hexagonal',
+    cubic: 'Kubisk',
+    unknown: 'Ej uppmätt',
+  },
+  el: {
+    fcc: 'Εδροκεντρωμένη κυβική (fcc)',
+    bcc: 'Χωροκεντρωμένη κυβική (bcc)',
+    hcp: 'Εξαγωνική πυκνή (hcp)',
+    dhcp: 'Διπλή εξαγωνική (dhcp)',
+    diamond: 'Κυβική διαμαντιού',
+    sc: 'Απλή κυβική (sc)',
+    orthorhombic: 'Ορθορομβική',
+    tetragonal: 'Τετραγωνική',
+    rhombohedral: 'Ρομβοεδρική',
+    monoclinic: 'Μονοκλινής',
+    hexagonal: 'Εξαγωνική',
+    cubic: 'Κυβική',
+    unknown: 'Μη μετρημένο',
+  },
+}
+
+export const localizedMagnetism: Record<Language, Record<MagneticOrder, string>> = {
+  en: {
+    diamagnetic: 'Diamagnetic',
+    paramagnetic: 'Paramagnetic',
+    ferromagnetic: 'Ferromagnetic',
+    antiferromagnetic: 'Antiferromagnetic',
+    unknown: 'Not measured',
+  },
+  sv: {
+    diamagnetic: 'Diamagnetisk',
+    paramagnetic: 'Paramagnetisk',
+    ferromagnetic: 'Ferromagnetisk',
+    antiferromagnetic: 'Antiferromagnetisk',
+    unknown: 'Ej uppmätt',
+  },
+  el: {
+    diamagnetic: 'Διαμαγνητικό',
+    paramagnetic: 'Παραμαγνητικό',
+    ferromagnetic: 'Σιδηρομαγνητικό',
+    antiferromagnetic: 'Αντισιδηρομαγνητικό',
+    unknown: 'Μη μετρημένο',
+  },
+}
+
+export const localizedDensityNotes: Record<Language, Record<NonNullable<ElementDensity['note']>, string>> = {
+  en: { graphite: 'graphite', white: 'white', alpha: 'α-phase', beta: 'β-phase' },
+  sv: { graphite: 'grafit', white: 'vit', alpha: 'α-fas', beta: 'β-fas' },
+  el: { graphite: 'γραφίτης', white: 'λευκός', alpha: 'α-φάση', beta: 'β-φάση' },
 }
 
 export const localizedCategories: Record<Language, Record<Category, string>> = {
