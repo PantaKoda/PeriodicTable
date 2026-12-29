@@ -64,6 +64,24 @@ export const contextSources: ContextSource[] = [
     url: 'https://doi.org/10.1088/1674-1137/abddae',
   },
   {
+    id: 'nist-asd',
+    label: 'NIST Atomic Spectra Database (ASD)',
+    publisher: 'NIST Atomic Spectra Database',
+    url: 'https://www.nist.gov/pml/atomic-spectra-database',
+  },
+  {
+    id: 'nist-webbook',
+    label: 'NIST Chemistry WebBook (SRD 69)',
+    publisher: 'NIST Chemistry WebBook',
+    url: 'https://webbook.nist.gov/chemistry/',
+  },
+  {
+    id: 'crc-handbook',
+    label: 'CRC Handbook of Chemistry and Physics',
+    publisher: 'CRC Handbook of Chemistry and Physics',
+    url: 'https://www.hbcponline.com',
+  },
+  {
     id: 'schmedt-2012',
     label: 'Occurrence of Difluorine F₂ in Nature—In Situ Proof and Quantification by NMR Spectroscopy',
     publisher: 'Schmedt auf der Günne et al. (2012), Angew. Chem. Int. Ed.',
