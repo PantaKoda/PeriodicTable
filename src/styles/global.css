@@ -89,6 +89,7 @@ button {
   gap: 14px;
 }
 
+.view-switcher,
 .language-switcher {
   display: flex;
   border: 3px solid var(--ink);
@@ -96,6 +97,7 @@ button {
   box-shadow: 4px 4px 0 var(--ink);
 }
 
+.view-button,
 .language-button {
   min-width: 47px;
   padding: 0 10px;
@@ -108,14 +110,31 @@ button {
   cursor: pointer;
 }
 
+.view-button {
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.view-button:last-child,
 .language-button:last-child {
   border-right: 0;
 }
 
+.view-button:hover,
+.view-button:focus-visible,
 .language-button:hover,
 .language-button:focus-visible {
   outline: 3px solid var(--reactive-nonmetal);
   outline-offset: -5px;
+}
+
+.view-button[aria-pressed='true'] {
+  background: var(--transition-metal);
+  box-shadow: inset 0 -5px 0 rgba(23, 23, 23, 0.16);
+}
+
+.view-button[data-view='cosmic'][aria-pressed='true'] {
+  background: #b59cff;
 }
 
 .language-button[aria-pressed='true'] {
@@ -432,6 +451,27 @@ button {
   filter: none;
 }
 
+.periodic-table.is-cosmic-view .element-card {
+  background: var(--cosmic-bg);
+}
+
+.periodic-table.is-cosmic-view .element-card.is-cosmic-shine {
+  box-shadow:
+    3px 3px 0 var(--ink),
+    0 0 0 2px var(--white),
+    0 0 14px rgba(255, 216, 77, 0.85);
+}
+
+.periodic-table.is-cosmic-view .element-card.is-cosmic-shine:hover,
+.periodic-table.is-cosmic-view .element-card.is-cosmic-shine:focus-visible,
+.periodic-table.is-cosmic-view .element-card.is-cosmic-shine.is-current,
+.periodic-table.is-cosmic-view .element-card.is-cosmic-shine.is-selected {
+  box-shadow:
+    6px 6px 0 var(--ink),
+    0 0 0 2px var(--white),
+    0 0 18px rgba(255, 216, 77, 0.95);
+}
+
 .series-marker {
   display: flex;
   flex-direction: column;
@@ -514,6 +554,31 @@ button {
   border: 3px solid var(--ink);
   background: var(--white);
   box-shadow: 4px 4px 0 var(--ink);
+}
+
+.legend[hidden] {
+  display: none;
+}
+
+.cosmic-legend {
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cosmic-legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+}
+
+.cosmic-legend-note {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 2px solid var(--ink);
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.45;
 }
 
 .legend-item {
@@ -756,6 +821,31 @@ footer span {
   font-weight: 900;
 }
 
+.cosmic-bar {
+  height: 14px;
+  margin-bottom: 9px;
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.cosmic-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cosmic-chip-dot {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--ink);
+  flex: none;
+}
+
+.cosmic-subnote {
+  font-size: 0.78rem;
+  opacity: 0.82;
+}
+
 .context-section {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
@@ -905,6 +995,7 @@ footer span {
     flex-wrap: wrap;
   }
 
+  .view-switcher,
   .language-switcher {
     min-height: 52px;
   }

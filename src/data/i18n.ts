@@ -52,6 +52,13 @@ interface UiStrings {
   neelLabel: string
   debyeLabel: string
   isotopeLabel: string
+  viewModeLabel: string
+  viewCategories: string
+  viewCosmic: string
+  filterCosmic: string
+  cosmicDefaultNote: string
+  cosmicOriginTitle: string
+  cosmicModelNote: string
 }
 
 export const languageLabels: Record<Language, string> = {
@@ -111,6 +118,14 @@ export const ui: Record<Language, UiStrings> = {
     neelLabel: 'Néel TN',
     debyeLabel: 'Debye ΘD',
     isotopeLabel: 'Longest isotope',
+    viewModeLabel: 'Table view',
+    viewCategories: 'Categories',
+    viewCosmic: 'Cosmic origins',
+    filterCosmic: 'Filter elements by cosmic origin',
+    cosmicDefaultNote:
+      'Approximate solar-system element origins (Johnson 2019; Kobayashi et al. 2020). Select a star type to shine the elements it forged.',
+    cosmicOriginTitle: 'Cosmic origin',
+    cosmicModelNote: 'Approximate solar-system nucleosynthesis shares from astrophysical models (Johnson 2019; Kobayashi et al. 2020).',
   },
   sv: {
     pageTitle: 'Periodiska systemet — Utforska grundämnena',
@@ -162,6 +177,14 @@ export const ui: Record<Language, UiStrings> = {
     neelLabel: 'Néel TN',
     debyeLabel: 'Debye ΘD',
     isotopeLabel: 'Längst levande isotop',
+    viewModeLabel: 'Tabellvy',
+    viewCategories: 'Kategorier',
+    viewCosmic: 'Kosmiskt ursprung',
+    filterCosmic: 'Filtrera grundämnen efter kosmiskt ursprung',
+    cosmicDefaultNote:
+      'Ungefärligt kosmiskt ursprung i solsystemet (Johnson 2019; Kobayashi m.fl. 2020). Välj en stjärntyp för att lysa upp de grundämnen den skapade.',
+    cosmicOriginTitle: 'Kosmiskt ursprung',
+    cosmicModelNote: 'Ungefärliga andelar i solsystemet enligt astrofysikaliska nukleosyntesmodeller (Johnson 2019; Kobayashi m.fl. 2020).',
   },
   el: {
     pageTitle: 'Περιοδικός πίνακας — Εξερεύνησε τα στοιχεία',
@@ -213,6 +236,14 @@ export const ui: Record<Language, UiStrings> = {
     neelLabel: 'Néel TN',
     debyeLabel: 'Debye ΘD',
     isotopeLabel: 'Μακροβιότερο ισότοπο',
+    viewModeLabel: 'Προβολή πίνακα',
+    viewCategories: 'Κατηγορίες',
+    viewCosmic: 'Κοσμική προέλευση',
+    filterCosmic: 'Φιλτράρισμα στοιχείων ανά κοσμική προέλευση',
+    cosmicDefaultNote:
+      'Προσεγγιστική κοσμική προέλευση στο ηλιακό σύστημα (Johnson 2019· Kobayashi κ.ά. 2020). Επιλέξτε έναν τύπο άστρου για να φωτίσετε τα στοιχεία που δημιούργησε.',
+    cosmicOriginTitle: 'Κοσμική προέλευση',
+    cosmicModelNote: 'Προσεγγιστικά ποσοστά πυρηνοσύνθεσης στο ηλιακό σύστημα από αστροφυσικά μοντέλα (Johnson 2019· Kobayashi κ.ά. 2020).',
   },
 }
 
