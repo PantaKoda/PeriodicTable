@@ -1,6 +1,7 @@
 import { $, graph, btn, icon, names, tr, clean, defaults, reduced } from './ui'
 import { accents, subjects, clamp, random, fmt, type Lab, type Reading } from './core.ts'
 import { catalog, atlas, related, reference, sourceFor } from './catalog'
+import { biologyGroup } from './biology'
 
 const tabLabels = [
   'Theory|Teori|Θεωρία',
@@ -20,6 +21,7 @@ const modelNotes = [
   'The models use simplified geometry and scaled units. The playback speed controls the display clock, independently of physical time.|Modellerna har förenklad geometri och skalade enheter. Uppspelningshastighet och fysisk tid är oberoende.|Τα μοντέλα έχουν απλή γεωμετρία και κλιμακωμένες μονάδες. Η ταχύτητα προβολής είναι ανεξάρτητη του φυσικού χρόνου.',
   'Compare different step sizes at the same physical time. A stable-looking solution may still have a large error.|Jämför olika steg vid samma fysikaliska tid. En till synes stabil lösning kan ha ett stort fel.|Σύγκρινε βήματα στην ίδια φυσική χρονική στιγμή. Ακόμη και μια σταθερή λύση μπορεί να έχει μεγάλο σφάλμα.',
   'Repeat the run after a small change. Compare long-term patterns as well as individual trajectories.|Upprepa efter en liten ändring. Jämför både långsiktiga mönster och enskilda banor.|Επανάλαβε με μικρή αλλαγή. Σύγκρινε μακροχρόνια μοτίβα και μεμονωμένες τροχιές.',
+  'This simplified teaching model uses illustrative values and a scaled clock. It cannot assess an individual’s health.|Den förenklade modellen använder exempelvärden och en skalad tidsaxel. Den kan inte bedöma en persons hälsa.|Το απλοποιημένο εκπαιδευτικό μοντέλο χρησιμοποιεί ενδεικτικές τιμές και κλιμακωμένο χρόνο. Δεν αξιολογεί την υγεία ενός ατόμου.',
 ]
 const dice = 'New sample|Nytt stickprov|Νέο δείγμα'
 const stepLabel = 'Step|Steg|Βήμα'
@@ -88,7 +90,7 @@ export function experiment(app: HTMLElement, item: Lab, query: URLSearchParams) 
   app.innerHTML = `<div class="crumb"><a href="#home">${icon('prev')}${tr(names.all)}</a>
    <div><a href="#${target(-1)}" aria-label="${tr(names.prev)}">${icon('prev')}</a>
    <a href="#${target(1)}" aria-label="${tr(names.next)}">${icon('next')}</a></div></div>
-   <div class="intro"><span class="eyebrow"><i></i>${tr(subjects[group])}</span>
+   <div class="intro">${group === biologyGroup ? `<a class="eyebrow" href="#biology"><i></i>${tr(subjects[group])} ↗</a>` : `<span class="eyebrow"><i></i>${tr(subjects[group])}</span>`}
    <h1>${tr(item.name)}</h1><p>${tr(item.note)}</p></div>
    <div class="work">
     <section class="display">
@@ -386,7 +388,7 @@ export function experiment(app: HTMLElement, item: Lab, query: URLSearchParams) 
       : ''
     if (tab < 2) {
       panel.innerHTML = `<span class="kicker">${tr(levels[tab])}</span>
-     ${tab ? `<pre class="equation">${clean(item.formula)}</pre><p>${tr(item.derivation ?? modelNotes[group])}</p>` : `<p>${tr(item.note)}</p><p>${extra || tr(modelNotes[group])}</p>`}
+     ${tab ? `<pre class="equation">${clean(item.formula)}</pre><p>${tr(item.derivation ?? modelNotes[group])}</p>` : `<p>${tr(item.theory ?? item.note)}</p><p>${extra || tr(modelNotes[group])}</p>`}
      ${item.history ? `<p>${tr(item.history)}</p>` : ''}
      <a target="_blank" rel="noreferrer" href="${link}">${ref} ↗</a>`
     } else if (tab === 2) {

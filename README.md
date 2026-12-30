@@ -35,7 +35,9 @@ The locally hosted gallery uses resized WebP copies. The photographer or contrib
 
 ## Numerica
 
-Open **Explore → Numerica** or visit `/numerica/`. It runs locally in the browser and shares the table’s English, Swedish and Greek preference. Search across the 88 experiments or filter by computational math, probability, statistics, physics, numerical methods, chaos and complexity, or the 18 distributions in the atlas.
+Open **Explore → Numerica** or visit `/numerica/`. It runs locally in the browser and shares the table’s English, Swedish and Greek preference. Search across the 100 experiments or filter by human biology, computational math, probability, statistics, physics, numerical methods, chaos and complexity, or the 18 distributions in the atlas.
+
+**Human biology** at `/numerica/#biology` features 12 animated experiments. Follow blood through the heart, compare breathing patterns, explore blood flow and oxygen binding, trace nerve impulses and the knee reflex, focus the eye, locate sounds in the cochlea, move a load on the forearm, or investigate kidney filtration, heat balance and sleep. Each lab includes a reference and an explanation of the model. The drawings are schematic, timing is scaled and the example values have no individual clinical interpretation.
 
 - Try `/numerica/#orbits` to compare four solvers on the same orbit. Change the step size and switch between energy, angular momentum, position error and time. Timings reflect browser timer precision and device load.
 - In `/numerica/#diffusion`, change the view to compare particle paths, observed frequencies, the heat kernel and a finite difference grid at the same step. In `/numerica/#regression`, drag an observation to see its effect on a line of best fit.

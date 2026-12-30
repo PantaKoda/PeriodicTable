@@ -1,5 +1,6 @@
 import { $, graph, btn, icon, languages, names, prefs, tr, initial, reduced } from './ui'
 import { accents, subjects } from './core.ts'
+import { biology, biologyGroup } from './biology'
 import { labs, catalog, atlas, byId, featured } from './catalog'
 import { experiment } from './player'
 
@@ -8,7 +9,8 @@ const language = $<HTMLSelectElement>('lang')
 let section = -1,
   query = '',
   limit = 12,
-  hero = 0
+  hero = 0,
+  biologyHero = 0
 let destroy: () => URLSearchParams | void = () => {}
 let previousScroll = 0
 const normalize = (s: string) =>
@@ -23,7 +25,18 @@ const aliases: Record<string, string> = {
   pendulum: 'Lagrangian mechanics chaotic',
   gravity: 'three body problem chaos gravitational',
   stiff: 'ODE differential equations explicit implicit',
-  probability: '',
+  heart: 'anatomy physiology cardiovascular cardiac output heartbeat stroke volume pulse systole diastole',
+  lungs: 'respiration pulmonary alveolar ventilation',
+  vessels: 'blood circulation pressure artery Poiseuille',
+  oxygen: 'hemoglobin haemoglobin saturation red blood cells Hill oxygen dissociation',
+  neuron: 'nerve axon myelin action potential nervous system',
+  reflex: 'patellar reflex spinal cord nervous system sensory motor',
+  vision: 'sight optics lens accommodation retina',
+  hearing: 'sound ear pitch frequency hair cells',
+  kidneys: 'renal nephron water balance urine GFR',
+  muscle: 'force elbow biomechanics joint torque',
+  'heat-balance': 'body temperature thermoregulation sweat',
+  sleep: 'circadian rhythm sleep wake cycle',
   inference: 'hypothesis test power significance confidence',
   diffusion: 'brownian motion random walks heat equation PDE finite difference',
   ising: 'thermodynamics statistical mechanics Metropolis magnetism',
@@ -45,6 +58,7 @@ const aliases: Record<string, string> = {
   walks: 'random walks 3D simulation',
 }
 const heroNames = [
+  'Inside a heartbeat|Ett hjärtslag inifrån|Μέσα σε έναν καρδιακό παλμό',
   'The butterfly effect|Fjärilseffekten|Το φαινόμενο της πεταλούδας',
   'One orbit, four solvers|En bana, fyra metoder|Μία τροχιά, τέσσερις μέθοδοι',
   'The Galton board|Galtonbrädet|Ο πίνακας Galton',
@@ -53,6 +67,7 @@ const heroNames = [
   'Same line, different data|Samma linje, olika data|Ίδια ευθεία, άλλα δεδομένα',
 ]
 const heroNotes = [
+  'Follow blood through four chambers. Change the rhythm or the volume of each beat and see how much blood the heart pumps in a minute.|Följ blodet genom hjärtats fyra rum. Ändra pulsen eller slagvolymen och se hur mycket blod hjärtat pumpar på en minut.|Ακολούθησε το αίμα στις τέσσερις κοιλότητες. Άλλαξε τον ρυθμό ή τον όγκο κάθε παλμού και δες πόσο αίμα αντλεί η καρδιά σε ένα λεπτό.',
   'Two paths start almost together. Change their initial separation and see when the difference takes over.|Två banor startar nästan lika. Ändra avståndet i början och se när skillnaden tar över.|Δύο τροχιές ξεκινούν σχεδόν μαζί. Άλλαξε την αρχική απόσταση και δες πότε κυριαρχεί η διαφορά.',
   'Can a numerical method throw a planet out of orbit? Increase the time step to find out.|Kan en numerisk metod kasta en planet ur sin bana? Öka tidssteget och se.|Μπορεί μια αριθμητική μέθοδος να εκτροχιάσει έναν πλανήτη; Αύξησε το χρονικό βήμα.',
   'Drop thousands of balls and trace a distribution back to a series of left and right turns.|Släpp tusentals kulor och se en fördelning växa fram från vägval åt höger och vänster.|Ρίξε χιλιάδες μπάλες και δες πώς οι στροφές δεξιά και αριστερά δημιουργούν μια κατανομή.',
@@ -62,13 +77,21 @@ const heroNotes = [
 ]
 function home() {
   document.title = 'Numerica · ' + tr(names.library)
-  const topics = [names.all, ...subjects, names.atlas]
+  const atlasIndex = subjects.length
+  const topics = [
+    -1,
+    biologyGroup,
+    ...subjects.map((_, i) => i).filter((i) => i !== biologyGroup),
+    atlasIndex,
+  ]
+  const topicName = (index: number) =>
+    index === -1 ? names.all : index === atlasIndex ? names.atlas : subjects[index]
   app.innerHTML = `<section id="feature"></section>
  <div id="library">
   <div class="library-head"><h2>${tr(names.library)} <span id="total"></span></h2>
    <label class="search">${icon('search')}<input type="search" id="search" placeholder="${tr('Search experiments…|Sök experiment…|Αναζήτηση πειραμάτων…')}" aria-label="${tr(names.library)}"></label>
   </div>
-  <div id="topics">${topics.map((name, i) => `<button data-index="${i - 1}" style="--chip:${accents[i - 1] ?? '#ffd456'}">${i ? '<i></i>' : ''}${tr(name)}</button>`).join('')}</div>
+  <div id="topics">${topics.map((i) => `<button data-index="${i}" style="--chip:${accents[i] ?? '#ffd456'}">${i >= 0 ? '<i></i>' : ''}${tr(topicName(i))}</button>`).join('')}</div>
   <div id="grid"></div><button id="more"></button>
  </div>`
   let frame = 0,
@@ -76,18 +99,23 @@ function home() {
     observer: IntersectionObserver | undefined
   function feature() {
     cancelAnimationFrame(frame)
-    const item = byId[featured[hero]]
+    const showBiology = section === biologyGroup
+    const index = showBiology ? biologyHero : hero
+    const count = showBiology ? biology.length : featured.length
+    const item = showBiology ? biology[index] : byId[featured[index]]
+    const title = showBiology ? item.name : heroNames[hero]
+    const note = showBiology && index > 0 ? item.note : heroNotes[showBiology ? 0 : hero]
     const box = $('feature')
     box.style.setProperty('--tone', accents[item.group])
     box.innerHTML = `<div class="hero-copy">
     <span class="eyebrow"><i></i>${tr(subjects[item.group])}</span>
-    <h1>${tr(heroNames[hero])}</h1>
-    <p>${tr(heroNotes[hero])}</p>
+    <h1>${tr(title)}</h1>
+    <p>${tr(note)}</p>
     <a class="push" href="#${item.id}">${tr(names.open)}${icon('open')}</a></div>
     <div class="hero-image"><canvas id="demo" aria-label="${tr(item.name)}"></canvas><div class="demo-nav">
-    ${btn('pause', 'hold')}<span>0${hero + 1} / 06</span>${btn('prev', 'previous')}${btn('next', 'next')}</div></div>`
+    ${btn('pause', 'hold')}<span>${String(index + 1).padStart(2, '0')} / ${String(count).padStart(2, '0')}</span>${btn('prev', 'previous')}${btn('next', 'next')}</div></div>`
     const g = graph($<HTMLCanvasElement>('demo'))
-    let t = [682, 155, 60, 8, 194, 3][hero],
+    let t = showBiology ? item.start : [item.start, 682, 155, 60, 8, 194, 3][hero],
       run = initial(item),
       last = 0
     function draw() {
@@ -99,7 +127,7 @@ function home() {
         last = now
         t++
         if (t > item.steps) {
-          t = item.start
+          t = item.group === biologyGroup ? 0 : item.start
           run = initial(item)
         }
         draw()
@@ -121,22 +149,27 @@ function home() {
       toggle()
     }
     function jump(dir: number, id: string) {
-      hero = (hero + dir + 6) % 6
+      if (showBiology) biologyHero = (index + dir + count) % count
+      else hero = (index + dir + count) % count
       feature()
       $(id).focus({ preventScroll: true })
     }
     $('previous').onclick = () => jump(-1, 'previous')
     $('next').onclick = () => jump(1, 'next')
   }
-  feature()
+  let showingBiology: boolean | undefined
   const input = $<HTMLInputElement>('search')
   input.value = query
   const grid = $('grid')
   const buttons = Array.from($('topics').querySelectorAll('button'))
   function filter() {
+    if (showingBiology !== (section === biologyGroup)) {
+      showingBiology = section === biologyGroup
+      feature()
+    }
     const words = normalize(query).trim().split(/\s+/)
     const results = catalog.filter((i) => {
-      if (section === 6 ? !atlas.has(i.id) : section !== -1 && section !== i.group) return false
+      if (section === atlasIndex ? !atlas.has(i.id) : section !== -1 && section !== i.group) return false
       const text = normalize(
         [
           i.name,
@@ -150,7 +183,9 @@ function home() {
       )
       return words.every((w) => text.includes(w))
     })
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === section + 1)))
+    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(topics[i] === section)))
+    if (section === biologyGroup && location.hash !== '#biology') history.replaceState(null, '', '#biology')
+    if (section !== biologyGroup && location.hash === '#biology') history.replaceState(null, '', '#home')
     $('total').textContent = String(results.length)
     const more = $('more')
     more.hidden = limit >= results.length && results.length > 0
@@ -199,7 +234,7 @@ function home() {
   buttons.forEach(
     (b, i) =>
       (b.onclick = () => {
-        section = i - 1
+        section = topics[i]
         limit = 12
         filter()
         b.scrollIntoView({ block: 'nearest', inline: 'nearest' })
@@ -211,7 +246,7 @@ function home() {
     filter()
   }
   filter()
-  buttons[section + 1].scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  buttons[topics.indexOf(section)].scrollIntoView({ block: 'nearest', inline: 'nearest' })
   return () => {
     previousScroll = window.scrollY
     cancelAnimationFrame(frame)
@@ -234,6 +269,14 @@ function render(keepState = false) {
     destroy = experiment(app, item, keepState && current ? current : new URLSearchParams(search))
     window.scrollTo(0, 0)
   } else {
+    if (id === 'biology' && section !== biologyGroup) {
+      section = biologyGroup
+      biologyHero = 0
+      limit = 12
+      query = ''
+      previousScroll = 0
+    }
+    if (id === 'home' && section === biologyGroup) section = -1
     destroy = home()
     window.scrollTo(0, previousScroll)
   }
