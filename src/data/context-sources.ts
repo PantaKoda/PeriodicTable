@@ -207,6 +207,78 @@ export const contextSources: ContextSource[] = [
     publisher: 'Yakushev et al. (2022), Front. Chem.',
     url: 'https://doi.org/10.3389/fchem.2022.976635',
   },
+  {
+    id: 'hafnium-1923',
+    label: 'On the New Element Hafnium',
+    publisher: 'Nature (1923)',
+    url: 'https://www.nature.com/articles/111182a0',
+  },
+  {
+    id: 'curie-radium',
+    label: 'On a New, Strongly Radioactive Substance Contained in Pitchblende',
+    publisher: 'AIP · Curie, Curie & Bémont (1898)',
+    url: 'https://history.aip.org/exhibits/curie/discover.htm',
+  },
+  {
+    id: 'gdch-91',
+    label: 'History of protactinium',
+    publisher: 'GDCh (2014)',
+    url: 'https://archiv.gdch.de/fileadmin/downloads/Netzwerk_und_Strukturen/Fachgruppen/Geschichte_der_Chemie/Mitteilungen_Band_24/2014-24-07.pdf',
+  },
+  {
+    id: 'twg-1993',
+    label: 'Discovery of the transfermium elements',
+    publisher: 'IUPAC / IUPAP (1993)',
+    url: 'https://publications.iupac.org/pac-2007/1993/pdf/6508x1757.pdf',
+  },
+  {
+    id: 'transfermium-names',
+    label: 'Names for transfermium elements',
+    publisher: 'IUPAC (1997)',
+    url: 'https://publications.iupac.org/news/archives/1997/august97.html',
+  },
+  {
+    id: 'seaborgium-lbl',
+    label: 'Seaborgium',
+    publisher: 'Berkeley Lab',
+    url: 'https://www2.lbl.gov/Science-Articles/Archive/seaborgium.html',
+  },
+  {
+    id: 'riken-113',
+    label: 'Nihonium takes its place at the table',
+    publisher: 'RIKEN (2016)',
+    url: 'https://www.riken.jp/en/news_pubs/research_news/rr/20161202/',
+  },
+  {
+    id: 'llnl-discovery',
+    label: 'Superheavy Element Discovery',
+    publisher: 'LLNL · Seaborg Institute',
+    url: 'https://seaborg.llnl.gov/research/superheavy-element-discovery',
+  },
+  {
+    id: 'llnl-118',
+    label: 'Livermore Scientists Team with Russia to Discover Element 118',
+    publisher: 'LLNL (2006)',
+    url: 'https://pls.llnl.gov/research-and-development/livermorium/element-118',
+  },
+  {
+    id: 'iupac-2012',
+    label: 'Names and symbols of elements 114 and 116',
+    publisher: 'IUPAC (2012)',
+    url: 'https://publications.iupac.org/pac/84/7/1669/index.html',
+  },
+  {
+    id: 'iupac-discovery',
+    label: 'Discovery and assignment of elements 113, 115, 117 and 118',
+    publisher: 'IUPAC (2015)',
+    url: 'https://iupac.org/discovery-and-assignment-of-elements-with-atomic-numbers-113-115-117-and-118/',
+  },
+  {
+    id: 'iupac-2016',
+    label: 'Names of elements 113, 115, 117 and 118',
+    publisher: 'IUPAC (2016)',
+    url: 'https://iupac.org/iupac-announces-the-names-of-the-elements-113-115-117-and-118/',
+  },
 ]
 
 export const contextSourceById = Object.fromEntries(contextSources.map((source) => [source.id, source]))

@@ -835,17 +835,43 @@ footer span {
   box-shadow: 2px 2px 0 var(--ink);
 }
 
-.cosmic-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+.list-origins, .filter-toggle[aria-controls="legends"] svg:last-child,
+.filter-toggle[aria-controls="cosmic-legend-note"] svg:first-child {
+  display: none;
 }
 
-.cosmic-chip-dot {
-  width: 10px;
-  height: 10px;
-  border: 1.5px solid var(--ink);
-  flex: none;
+.origin-shares {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.origin-shares li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1px 8px;
+  padding: 7px 0;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.origin-shares li + li { border-top: 1px solid #d5cfc4; }
+.origin-shares li::before {
+  content: '';
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--origin-color);
+}
+
+.origin-shares span { font-weight: 800; font-variant-numeric: tabular-nums; }
+.origin-shares small {
+  grid-column: 2 / -1;
+  color: #56534e;
+  font-size: 0.8rem;
+  line-height: 1.32;
 }
 
 .cosmic-subnote {
@@ -890,6 +916,51 @@ footer span {
   font-size: 0.92rem;
   font-weight: 650;
   line-height: 1.48;
+}
+
+.history-section .context-icon { background: var(--metalloid); }
+.history-section header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.history-section h3 { margin: 0; }
+#history-period {
+  padding: 3px 7px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--transition-metal);
+  font: 900 0.8rem 'Courier New', monospace;
+}
+
+#history-credit {
+  margin-bottom: 6px;
+  font-size: 1.03rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+#history-story { font-weight: 520; }
+#history-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 14px;
+  margin: 8px 0 -6px;
+  padding: 0;
+  list-style: none;
+}
+
+#history-sources a {
+  display: inline-block;
+  padding: 7px 0;
+  color: #15534a;
+  font-size: 0.81rem;
+  font-weight: 700;
+  text-underline-offset: 3px;
 }
 
 .details-sources {

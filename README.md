@@ -10,6 +10,10 @@ On phones and tablets, the whole table fits the screen width. Tap a symbol to in
 
 The compact inspector draws electron shells from the stored electron configuration, including predicted configurations where indicated in the physical properties. The diagram shows electron counts per shell, with spacing chosen for readability.
 
+**Cosmic origins** keeps the color key visible on small screens. Tap a label to filter the table or an element to see all its modeled contributions. The information button explains the selected source. The shares are approximate estimates for the solar system. The neutron star category also includes a possible contribution from rare magnetic supernovae.
+
+**Discovery & history** in More details gives each element a short story in all three languages and links to the sources. Dates can refer to first observations, isolation or confirmation. Ranges cover discoveries that unfolded in stages. For elements known in antiquity the stories describe early uses or later scientific milestones.
+
 ## Local development
 
 Requires Node.js 22 or later.

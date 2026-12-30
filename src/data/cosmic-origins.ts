@@ -62,9 +62,9 @@ export const cosmicOriginMeta: Record<CosmicOriginId, CosmicOriginMeta> = {
     id: 'cosmic-rays',
     color: '#f4a8df',
     label: {
-      en: 'Cosmic-ray fission',
+      en: 'Cosmic rays',
       sv: 'Kosmisk strålning',
-      el: 'Διάσπαση κοσμικών ακτίνων',
+      el: 'Κοσμικές ακτίνες',
     },
     stellarSystem: {
       en: 'Interstellar space (spallation)',
@@ -81,14 +81,14 @@ export const cosmicOriginMeta: Record<CosmicOriginId, CosmicOriginMeta> = {
     id: 'low-mass-stars',
     color: '#7ee081',
     label: {
-      en: 'Dying low-mass stars',
-      sv: 'Döende lågmässiga stjärnor',
-      el: 'Ετοιμοθάνατα άστρα μικρής μάζας',
+      en: 'Low-mass stars',
+      sv: 'Lågmassestjärnor',
+      el: 'Άστρα μικρής μάζας',
     },
     stellarSystem: {
-      en: 'Single AGB stars (1–8 M☉) · s-process',
-      sv: 'Ensamma AGB-stjärnor (1–8 M☉) · s-processen',
-      el: 'Μεμονωμένα άστρα AGB (1–8 M☉) · διεργασία s',
+      en: 'Aging giants (AGB stars) · slow neutron capture',
+      sv: 'Åldrande jättar (AGB-stjärnor) · långsam neutroninfångning',
+      el: 'Γηρασμένοι γίγαντες (AGB) · αργή σύλληψη νετρονίων',
     },
     summary: {
       en: 'Single red-giant (AGB) stars shed carbon, nitrogen, and roughly half the elements heavier than iron via slow neutron capture (s-process), including Sr, Zr, Sn, Ba, W, and Pb.',
@@ -100,9 +100,9 @@ export const cosmicOriginMeta: Record<CosmicOriginId, CosmicOriginMeta> = {
     id: 'massive-stars',
     color: '#ffd84d',
     label: {
-      en: 'Exploding massive stars',
-      sv: 'Exploderande massiva stjärnor',
-      el: 'Εκρήξεις άστρων μεγάλης μάζας',
+      en: 'Massive stars',
+      sv: 'Massiva stjärnor',
+      el: 'Άστρα μεγάλης μάζας',
     },
     stellarSystem: {
       en: 'Core-collapse supernovae (>8 M☉)',
@@ -119,9 +119,9 @@ export const cosmicOriginMeta: Record<CosmicOriginId, CosmicOriginMeta> = {
     id: 'white-dwarfs',
     color: '#ff8b5c',
     label: {
-      en: 'Exploding white dwarfs',
-      sv: 'Exploderande vita dvärgar',
-      el: 'Εκρήξεις λευκών νάνων',
+      en: 'White dwarf binaries',
+      sv: 'Vita dvärgar i dubbelstjärnor',
+      el: 'Λευκοί νάνοι σε διπλά συστήματα',
     },
     stellarSystem: {
       en: 'Binary Type Ia supernovae',
@@ -138,14 +138,14 @@ export const cosmicOriginMeta: Record<CosmicOriginId, CosmicOriginMeta> = {
     id: 'neutron-stars',
     color: '#b59cff',
     label: {
-      en: 'Merging neutron stars',
-      sv: 'Kolliderande neutronstjärnor',
-      el: 'Συγχωνεύσεις αστέρων νετρονίων',
+      en: 'Neutron star binaries',
+      sv: 'Neutronstjärnepar',
+      el: 'Ζεύγη αστέρων νετρονίων',
     },
     stellarSystem: {
-      en: 'Binary mergers (and rare magnetized SNe) · r-process',
-      sv: 'Binära sammanslagningar (och sällsynta magnetiserade SNe) · r-processen',
-      el: 'Δυαδικές συγχωνεύσεις (και σπάνιοι μαγνητισμένοι SNe) · διεργασία r',
+      en: 'Mergers · includes rare magnetic supernovae in this model',
+      sv: 'Sammanslagningar · modellen räknar även in sällsynta magnetiska supernovor',
+      el: 'Συγχωνεύσεις · το μοντέλο περιλαμβάνει και σπάνιους μαγνητικούς υπερκαινοφανείς',
     },
     summary: {
       en: 'Rapid neutron capture (r-process) in colliding neutron-star binaries—and rare magneto-rotational supernovae—forged gold, platinum, iridium, europium, thorium, uranium, and most silver.',

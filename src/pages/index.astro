@@ -4,6 +4,7 @@ import Icon from '../components/Icon.astro'
 import ElectronShells from '../components/ElectronShells.astro'
 import { categoryLabels, elements, type Category } from '../data/elements'
 import '../data/element-context'
+import '../data/element-history'
 import '../data/element-physics'
 import {
   cosmicGradient,
@@ -54,6 +55,7 @@ const initial = elements.find((element) => element.number === 6)!
       <button type="button" class="filter-toggle" id="filter-toggle" aria-label={ui.en.filterElements}
         aria-expanded="false" aria-controls="legends">
         <Icon name="filter" />
+        <Icon name="info" />
       </button>
       <div class="control-actions">
         <div class="view-switcher" role="group" aria-label="Table view" id="view-switcher">
@@ -123,6 +125,7 @@ const initial = elements.find((element) => element.number === 6)!
         <p class="element-fact" id="inspector-fact">{initial.fact}</p>
       </div>
       <ElectronShells />
+      <ul class="origin-shares" id="inspector-origins" hidden></ul>
       <dl class="inspector-stats">
         <div><dt id="atomic-mass-label">Atomic weight</dt><dd id="inspector-mass">{initial.mass}</dd></div>
         <div><dt id="group-label">Group</dt><dd id="inspector-group">{initial.group ?? '—'}</dd></div>
@@ -169,6 +172,7 @@ const initial = elements.find((element) => element.number === 6)!
             <strong>{element.symbol}</strong>
             <span class="element-name">{element.name}</span>
             <span class="atomic-mass">{element.mass}</span>
+            <span class="list-origins" id={`origins-${element.number}`}></span>
           </button>
           )
         })}
@@ -202,9 +206,7 @@ const initial = elements.find((element) => element.number === 6)!
           })}
           <button type="button" class="legend-clear" id="clear-cosmic-filter" hidden>Show all</button>
         </div>
-        <p class="cosmic-legend-note" id="cosmic-legend-note">
-          Approximate solar-system element origins (Johnson 2019; Kobayashi et al. 2020). Select a star type to shine the elements it forged.
-        </p>
+        <p class="cosmic-legend-note" id="cosmic-legend-note">{ui.en.cosmicDefaultNote}</p>
       </section>
     </div>
 
@@ -232,6 +234,18 @@ const initial = elements.find((element) => element.number === 6)!
           <p id="details-fact"></p>
           <dl class="inspector-stats" id="details-stats"></dl>
         </section>
+        <section class="context-section history-section" aria-labelledby="history-title">
+          <span class="context-icon"><Icon name="book" /></span>
+          <div>
+            <header>
+              <h3 id="history-title">{ui.en.discovery}</h3>
+              <span id="history-period"></span>
+            </header>
+            <p id="history-credit"></p>
+            <p id="history-story"></p>
+            <ul id="history-sources"></ul>
+          </div>
+        </section>
         <section class="details-physics" aria-labelledby="physics-title">
           <h3 class="sr-only" id="physics-title">Physical properties</h3>
           <dl class="physics-grid">
@@ -256,7 +270,7 @@ const initial = elements.find((element) => element.number === 6)!
           <div>
             <h3 id="cosmic-origin-title">Cosmic origin</h3>
             <div class="cosmic-bar" id="details-cosmic-bar" aria-hidden="true"></div>
-            <ul class="physics-chips" id="details-cosmic-chips"></ul>
+            <ul class="origin-shares" id="details-cosmic-chips"></ul>
             <p class="cosmic-subnote" id="details-cosmic-note"></p>
           </div>
         </section>
@@ -290,12 +304,14 @@ const initial = elements.find((element) => element.number === 6)!
   <script>
     import { drawShells } from '../scripts/electron-shells'
     import { elementContextByNumber } from '../data/element-context'
+    import { historyBySymbol } from '../data/element-history'
     import { elementPhysicsByNumber, type ElementPhysics } from '../data/element-physics'
     import {
       cosmicGradient,
       cosmicOriginMeta,
       elementCosmicOriginByNumber,
       type CosmicOriginId,
+      type CosmicShare,
     } from '../data/cosmic-origins'
     import { contextSourceById, sourceUrl } from '../data/context-sources'
     import { elements } from '../data/elements'
@@ -326,6 +342,7 @@ const initial = elements.find((element) => element.number === 6)!
     const clearCosmicFilter = document.querySelector<HTMLButtonElement>('#clear-cosmic-filter')!
     const inspectorSymbol = document.querySelector<HTMLElement>('#inspector-symbol')!
     const inspectorCategory = document.querySelector<HTMLElement>('#inspector-category')!
+    const inspectorOrigins = document.querySelector<HTMLUListElement>('#inspector-origins')!
     const detailsHeader = document.querySelector<HTMLElement>('#details-header')!
     const detailsDialog = document.querySelector<HTMLDialogElement>('#element-details')!
     const compact = matchMedia('(max-width: 1200px)')
@@ -413,6 +430,23 @@ const initial = elements.find((element) => element.number === 6)!
       reviewed: document.querySelector<HTMLElement>('#reviewed-date')!,
     }
 
+    function renderOrigins(list: HTMLUListElement, shares: CosmicShare[]) {
+      list.setAttribute('aria-label', ui[currentLanguage].cosmicOriginTitle)
+      list.replaceChildren(...shares.map(({ origin, percent }) => {
+        const meta = cosmicOriginMeta[origin]
+        const row = document.createElement('li')
+        row.style.setProperty('--origin-color', meta.color)
+        const label = document.createElement('strong')
+        label.textContent = meta.label[currentLanguage]
+        const value = document.createElement('span')
+        value.textContent = percent === 100 ? '100%' : `~${percent}%`
+        const system = document.createElement('small')
+        system.textContent = meta.stellarSystem[currentLanguage]
+        row.append(label, value, system)
+        return row
+      }))
+    }
+
     function showCard(card: HTMLButtonElement, scroll = false) {
       const data = card.dataset
       currentCard = card
@@ -437,16 +471,20 @@ const initial = elements.find((element) => element.number === 6)!
       inspectorSymbol.classList.add(`category-${data.category}`)
       inspectorCategory.classList.add(`category-${data.category}`)
 
+      inspectorOrigins.hidden = activeView !== 'cosmic' || !compact.matches
       if (activeView === 'cosmic') {
         const cosmic = elementCosmicOriginByNumber[Number(data.number)]
-        const primary = cosmic.shares[0]
-        const primaryMeta = cosmicOriginMeta[primary.origin]
         inspectorSymbol.style.background = cosmicGradient(cosmic.shares)
-        inspectorCategory.style.background = primaryMeta.color
-        inspectorCategory.textContent =
-          primary.percent < 100
-            ? `${primaryMeta.label[currentLanguage]} · ~${primary.percent}%`
-            : primaryMeta.label[currentLanguage]
+        if (compact.matches) {
+          renderOrigins(inspectorOrigins, cosmic.shares)
+          inspectorCategory.style.background = ''
+        } else {
+          const primary = cosmic.shares[0]
+          const primaryMeta = cosmicOriginMeta[primary.origin]
+          inspectorCategory.style.background = primaryMeta.color
+          inspectorCategory.textContent = primaryMeta.label[currentLanguage] +
+            (primary.percent < 100 ? ` · ~${primary.percent}%` : '')
+        }
       } else {
         inspectorSymbol.style.background = ''
         inspectorCategory.style.background = ''
@@ -492,12 +530,36 @@ const initial = elements.find((element) => element.number === 6)!
       return `— / ${formatTemp(physics.boilingK!, locale)}`
     }
 
+    function sourceLink(sourceId: string, atomicNumber: number) {
+      const source = contextSourceById[sourceId]
+      const item = document.createElement('li')
+      const link = document.createElement('a')
+      link.href = sourceUrl(source, atomicNumber)
+      link.target = '_blank'
+      link.rel = 'noreferrer'
+      link.textContent = source.publisher
+      const arrow = document.createElement('span')
+      arrow.setAttribute('aria-hidden', 'true')
+      arrow.textContent = ' ↗'
+      link.append(arrow)
+      item.append(link)
+      return item
+    }
+
     function renderDetails(atomicNumber: number) {
       const element = elements[atomicNumber - 1]
       const context = elementContextByNumber[atomicNumber]
       const physics = elementPhysicsByNumber[atomicNumber]
       const cosmic = elementCosmicOriginByNumber[atomicNumber]
       const strings = ui[currentLanguage]
+      const history = historyBySymbol[element.symbol]
+      document.querySelector('#history-title')!.textContent = strings.discovery
+      document.querySelector('#history-period')!.textContent = history.period ?? strings.ancient
+      document.querySelector('#history-credit')!.textContent = history.credit ?? strings.unknownDiscoverer
+      document.querySelector('#history-story')!.textContent = history.story[currentLanguage]
+      const historySources = document.querySelector('#history-sources')!
+      historySources.setAttribute('aria-label', strings.sources)
+      historySources.replaceChildren(...history.sourceIds.map((id) => sourceLink(id, atomicNumber)))
       const locale = currentLanguage === 'sv' ? 'sv-SE' : currentLanguage === 'el' ? 'el-GR' : 'en-GB'
       const numFmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 })
 
@@ -586,19 +648,7 @@ const initial = elements.find((element) => element.number === 6)!
 
       detailFields.cosmicTitle.textContent = strings.cosmicOriginTitle
       detailFields.cosmicBar.style.background = cosmicGradient(cosmic.shares)
-      detailFields.cosmicChips.replaceChildren(
-        ...cosmic.shares.map(({ origin, percent }) => {
-          const meta = cosmicOriginMeta[origin]
-          const item = document.createElement('li')
-          item.className = 'cosmic-chip'
-          const dot = document.createElement('span')
-          dot.className = 'cosmic-chip-dot'
-          dot.style.background = meta.color
-          dot.setAttribute('aria-hidden', 'true')
-          item.append(dot, document.createTextNode(`${meta.label[currentLanguage]} (${percent < 100 ? `~${percent}%` : '100%'})`))
-          return item
-        }),
-      )
+      renderOrigins(detailFields.cosmicChips, cosmic.shares)
       detailFields.cosmicNote.textContent = strings.cosmicModelNote
 
       detailFields.occurrenceTitle.textContent = strings.occurrenceInNature
@@ -618,6 +668,7 @@ const initial = elements.find((element) => element.number === 6)!
 
       const sourceIds = Array.from(
         new Set([
+          ...history.sourceIds,
           ...physics.sourceIds,
           ...cosmic.sourceIds,
           ...context.naturalOccurrence.sourceIds,
@@ -626,23 +677,7 @@ const initial = elements.find((element) => element.number === 6)!
           ...context.commonUses.sourceIds,
         ]),
       )
-      detailFields.sourceList.replaceChildren(
-        ...sourceIds.map((sourceId) => {
-          const source = contextSourceById[sourceId]
-          const item = document.createElement('li')
-          const link = document.createElement('a')
-          link.href = sourceUrl(source, atomicNumber)
-          link.target = '_blank'
-          link.rel = 'noreferrer'
-          link.textContent = source.publisher
-          const arrow = document.createElement('span')
-          arrow.setAttribute('aria-hidden', 'true')
-          arrow.textContent = ' ↗'
-          link.append(arrow)
-          item.append(link)
-          return item
-        }),
-      )
+      detailFields.sourceList.replaceChildren(...sourceIds.map((id) => sourceLink(id, atomicNumber)))
     }
 
     function normalizeSearch(value: string) {
@@ -652,7 +687,7 @@ const initial = elements.find((element) => element.number === 6)!
     function updateCosmicNote() {
       if (activeCosmicFilter) {
         const meta = cosmicOriginMeta[activeCosmicFilter]
-        cosmicLegendNote.textContent = `${meta.label[currentLanguage]} (${meta.stellarSystem[currentLanguage]}) — ${meta.summary[currentLanguage]}`
+        cosmicLegendNote.textContent = meta.summary[currentLanguage]
       } else {
         cosmicLegendNote.textContent = ui[currentLanguage].cosmicDefaultNote
       }
@@ -701,18 +736,14 @@ const initial = elements.find((element) => element.number === 6)!
       clearFilter.hidden = !activeFilter && !query
       clearCosmicFilter.hidden = !activeCosmicFilter && !query
       const cosmic = activeView === 'cosmic'
-      const selected = cosmic ? activeCosmicFilter : activeFilter
-      activeFilterButton.hidden = !selected
-      if (selected) {
-        const label = cosmic && activeCosmicFilter
-          ? cosmicOriginMeta[activeCosmicFilter].label[currentLanguage]
-          : localizedCategories[currentLanguage][activeFilter as keyof typeof localizedCategories.en]
-        const color = cosmic && activeCosmicFilter ? cosmicOriginMeta[activeCosmicFilter].color : `var(--${activeFilter})`
-        activeFilterButton.style.setProperty('--category-color', color)
+      activeFilterButton.hidden = cosmic || !activeFilter
+      if (!cosmic && activeFilter) {
+        const label = localizedCategories[currentLanguage][activeFilter as keyof typeof localizedCategories.en]
+        activeFilterButton.style.setProperty('--category-color', `var(--${activeFilter})`)
         activeFilterButton.querySelector('#active-filter-label')!.textContent = label
         activeFilterButton.setAttribute('aria-label', `${label} · ${ui[currentLanguage].showAll}`)
       }
-      filterToggle.setAttribute('aria-label', cosmic ? ui[currentLanguage].filterCosmic : ui[currentLanguage].filterElements)
+      filterToggle.setAttribute('aria-label', cosmic ? ui[currentLanguage].cosmicInfo : ui[currentLanguage].filterElements)
       updateCosmicNote()
       updateLayout()
     }
@@ -720,7 +751,13 @@ const initial = elements.find((element) => element.number === 6)!
     function setView(view: 'categories' | 'cosmic') {
       activeView = view
       const isCosmic = view === 'cosmic'
+      filterToggle.setAttribute('aria-expanded', 'false')
+      filterToggle.setAttribute('aria-controls', isCosmic ? 'cosmic-legend-note' : 'legends')
       periodicTable.classList.toggle('is-cosmic-view', isCosmic)
+      cards.forEach((card) => {
+        if (isCosmic) card.setAttribute('aria-describedby', `origins-${card.dataset.number}`)
+        else card.removeAttribute('aria-describedby')
+      })
       categoryLegend.hidden = isCosmic
       cosmicLegend.hidden = !isCosmic
       viewButtons.forEach((button) => {
@@ -783,6 +820,10 @@ const initial = elements.find((element) => element.number === 6)!
         card.dataset.fact = fact
         card.dataset.phaseLabel = phaseLabel
         card.querySelector<HTMLElement>('.element-name')!.textContent = name
+        const origins = elementCosmicOriginByNumber[element.number].shares
+        card.querySelector<HTMLElement>('.list-origins')!.textContent = origins.map(({ origin, percent }) =>
+          `${cosmicOriginMeta[origin].label[language]} ${percent < 100 ? '~' : ''}${percent}%`
+        ).join(' · ')
         card.setAttribute('aria-label', `${name}, ${strings.atomicNumber} ${element.number}`)
       })
 
@@ -846,10 +887,7 @@ const initial = elements.find((element) => element.number === 6)!
     filterToggle.addEventListener('click', (event) => {
       const opening = filterToggle.getAttribute('aria-expanded') !== 'true'
       filterToggle.setAttribute('aria-expanded', String(opening))
-      if (opening && event.detail === 0) {
-        const buttons = activeView === 'cosmic' ? cosmicFilters : filters
-        buttons[0].focus()
-      }
+      if (opening && activeView === 'categories' && event.detail === 0) filters[0].focus()
     })
 
     function collapseFilters() {
@@ -876,7 +914,6 @@ const initial = elements.find((element) => element.number === 6)!
           item.setAttribute('aria-pressed', String(item.dataset.cosmicFilter === activeCosmicFilter)),
         )
         applyVisibility()
-        collapseFilters()
       })
     })
 
