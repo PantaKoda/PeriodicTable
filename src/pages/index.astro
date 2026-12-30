@@ -16,6 +16,7 @@ import { languageLabels, ui } from '../data/i18n'
 import '@fontsource-variable/inter-tight'
 import '../styles/global.css'
 import '../styles/mobile.css'
+import '../styles/explorer.css'
 
 const categories = Object.entries(categoryLabels) as [Category, string][]
 const initial = elements.find((element) => element.number === 6)!
@@ -77,6 +78,12 @@ const initial = elements.find((element) => element.number === 6)!
             <span id="view-cosmic-label">Cosmic origins</span>
           </button>
         </div>
+        <button id="open-explorer" aria-haspopup="dialog">
+          <svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/><path d="M17 7 14 14 7 17 10 10Z" fill="#fffdf8"/><path d="M10 10 17 7 14 14Z" fill="currentColor"/>
+          </svg>
+          <span id="explore-label">Explore</span>
+        </button>
         <div class="language-switcher" role="group" aria-label="Language" id="language-switcher">
           {(Object.entries(languageLabels) as [string, string][]).map(([code, label]) => (
             <button
@@ -94,6 +101,7 @@ const initial = elements.find((element) => element.number === 6)!
       </div>
     </section>
 
+    <section id="map-panel" hidden></section>
     <button type="button" id="active-filter" class="active-filter" hidden>
       <span class="legend-swatch"></span><span id="active-filter-label"></span><Icon name="close" />
     </button>
@@ -125,6 +133,7 @@ const initial = elements.find((element) => element.number === 6)!
         <p class="element-fact" id="inspector-fact">{initial.fact}</p>
       </div>
       <ElectronShells />
+      <p id="map-inspector" hidden></p>
       <ul class="origin-shares" id="inspector-origins" hidden></ul>
       <dl class="inspector-stats">
         <div><dt id="atomic-mass-label">Atomic weight</dt><dd id="inspector-mass">{initial.mass}</dd></div>
@@ -173,6 +182,7 @@ const initial = elements.find((element) => element.number === 6)!
             <span class="element-name">{element.name}</span>
             <span class="atomic-mass">{element.mass}</span>
             <span class="list-origins" id={`origins-${element.number}`}></span>
+            <span class="map-value" id={`map-${element.number}`}></span>
           </button>
           )
         })}
@@ -234,6 +244,8 @@ const initial = elements.find((element) => element.number === 6)!
           <p id="details-fact"></p>
           <dl class="inspector-stats" id="details-stats"></dl>
         </section>
+        <p id="detail-map" hidden></p>
+        <div id="detail-tools"></div>
         <section class="context-section history-section" aria-labelledby="history-title">
           <span class="context-icon"><Icon name="book" /></span>
           <div>
@@ -243,6 +255,7 @@ const initial = elements.find((element) => element.number === 6)!
             </header>
             <p id="history-credit"></p>
             <p id="history-story"></p>
+            <p id="history-root"></p>
             <ul id="history-sources"></ul>
           </div>
         </section>
@@ -301,11 +314,23 @@ const initial = elements.find((element) => element.number === 6)!
     </article>
   </dialog>
 
+  <dialog id="explorer" aria-labelledby="tool-heading">
+    <header>
+      <button id="tool-back">←</button>
+      <h2 tabindex="-1" id="tool-heading"></h2>
+      <button id="tool-close">×</button>
+    </header>
+    <div id="tool-body"></div>
+  </dialog>
+
   <script>
+    import { tableMaps } from '../scripts/table-maps'
+    import { isMap, exploreLabel, numberText, type View } from '../scripts/explorer-ui'
+    import { setupExplorer } from '../scripts/explorer'
     import { drawShells } from '../scripts/electron-shells'
     import { elementContextByNumber } from '../data/element-context'
     import { historyBySymbol } from '../data/element-history'
-    import { elementPhysicsByNumber, type ElementPhysics } from '../data/element-physics'
+    import { elementPhysicsByNumber, phaseAt, type ElementPhysics } from '../data/element-physics'
     import {
       cosmicGradient,
       cosmicOriginMeta,
@@ -358,7 +383,16 @@ const initial = elements.find((element) => element.number === 6)!
     let preferList = false
     let listWhileSearching: boolean | undefined
     let matches = cards
-    let activeView: 'categories' | 'cosmic' = 'categories'
+    let activeView: View = 'categories'
+    const mapPanel = document.querySelector<HTMLElement>('#map-panel')!
+    const mapInspector = document.querySelector<HTMLElement>('#map-inspector')!
+    const map = tableMaps(cards, () => {
+      if (activeView === 'heat') showMapReading(currentCard)
+      else {
+        applyVisibility()
+        showCard(currentCard)
+      }
+    })
     let activeFilter = ''
     let activeCosmicFilter: CosmicOriginId | '' = ''
     let currentLanguage: Language = 'en'
@@ -447,6 +481,17 @@ const initial = elements.find((element) => element.number === 6)!
       }))
     }
 
+    function showMapReading(card: HTMLButtonElement) {
+      map.describe(card)
+      if (activeView === 'heat') {
+        fields.phase.textContent = ui[currentLanguage].phases[phaseAt(Number(card.dataset.number), map.kelvin)]
+        text.phase.textContent = numberText(map.kelvin) + ' K'
+      } else {
+        mapInspector.textContent = card.dataset.mapInfo ?? ''
+      }
+      inspectorSymbol.style.background = card.style.getPropertyValue('--map-color')
+    }
+
     function showCard(card: HTMLButtonElement, scroll = false) {
       const data = card.dataset
       currentCard = card
@@ -463,6 +508,8 @@ const initial = elements.find((element) => element.number === 6)!
       fields.group.textContent = data.group ?? ''
       fields.period.textContent = data.period ?? ''
       fields.phase.textContent = data.phaseLabel ?? data.phase ?? ''
+      text.phase.textContent = ui[currentLanguage].at20
+      mapInspector.hidden = !isMap(activeView) || activeView === 'heat'
       inspectorCategory.textContent = data.categoryLabel ?? ''
 
       const categoryClasses = Object.keys(localizedCategories.en).map((category) => `category-${category}`)
@@ -486,7 +533,8 @@ const initial = elements.find((element) => element.number === 6)!
             (primary.percent < 100 ? ` · ~${primary.percent}%` : '')
         }
       } else {
-        inspectorSymbol.style.background = ''
+        if (isMap(activeView)) showMapReading(card)
+        else inspectorSymbol.style.background = ''
         inspectorCategory.style.background = ''
       }
 
@@ -553,6 +601,10 @@ const initial = elements.find((element) => element.number === 6)!
       const cosmic = elementCosmicOriginByNumber[atomicNumber]
       const strings = ui[currentLanguage]
       const history = historyBySymbol[element.symbol]
+      explorer.details(atomicNumber)
+      const mapValue = document.querySelector<HTMLElement>('#detail-map')!
+      mapValue.hidden = !isMap(activeView) || !map.matches.has(atomicNumber)
+      mapValue.textContent = cards[atomicNumber - 1].dataset.mapInfo ?? ''
       document.querySelector('#history-title')!.textContent = strings.discovery
       document.querySelector('#history-period')!.textContent = history.period ?? strings.ancient
       document.querySelector('#history-credit')!.textContent = history.credit ?? strings.unknownDiscoverer
@@ -699,7 +751,7 @@ const initial = elements.find((element) => element.number === 6)!
       document.querySelector('#layout-label')!.textContent = showList ? ui[currentLanguage].tableView : ui[currentLanguage].listView
       emptyState.hidden = matches.length > 0
       previousElement.disabled = nextElement.disabled = matches.length < 2
-      if (compact.matches && matches.length && !matches.includes(currentCard)) {
+      if ((compact.matches || isMap(activeView)) && matches.length && !matches.includes(currentCard)) {
         if (lockedCard) lockCard(matches[0])
         else showCard(matches[0])
       }
@@ -715,7 +767,9 @@ const initial = elements.find((element) => element.number === 6)!
         let matchesFilter = true
         let isMajorCosmic = false
 
-        if (activeView === 'cosmic') {
+        if (isMap(activeView)) {
+          matchesFilter = map.matches.has(Number(card.dataset.number))
+        } else if (activeView === 'cosmic') {
           if (activeCosmicFilter) {
             const cosmic = elementCosmicOriginByNumber[Number(card.dataset.number)]
             const share = cosmic.shares.find((item) => item.origin === activeCosmicFilter)
@@ -729,15 +783,15 @@ const initial = elements.find((element) => element.number === 6)!
         const matchesBoth = matchesSearch && matchesFilter
         card.classList.toggle('is-muted', !matchesBoth)
         card.classList.toggle('is-cosmic-shine', activeView === 'cosmic' && Boolean(activeCosmicFilter) && matchesBoth && isMajorCosmic)
-        card.disabled = compact.matches && !matchesBoth
+        card.disabled = (compact.matches || isMap(activeView)) && !matchesBoth
         if (matchesBoth) matches.push(card)
       })
       searchCount.textContent = String(matches.length)
       clearFilter.hidden = !activeFilter && !query
       clearCosmicFilter.hidden = !activeCosmicFilter && !query
       const cosmic = activeView === 'cosmic'
-      activeFilterButton.hidden = cosmic || !activeFilter
-      if (!cosmic && activeFilter) {
+      activeFilterButton.hidden = activeView !== 'categories' || !activeFilter
+      if (activeView === 'categories' && activeFilter) {
         const label = localizedCategories[currentLanguage][activeFilter as keyof typeof localizedCategories.en]
         activeFilterButton.style.setProperty('--category-color', `var(--${activeFilter})`)
         activeFilterButton.querySelector('#active-filter-label')!.textContent = label
@@ -748,17 +802,22 @@ const initial = elements.find((element) => element.number === 6)!
       updateLayout()
     }
 
-    function setView(view: 'categories' | 'cosmic') {
+    function setView(view: View) {
       activeView = view
       const isCosmic = view === 'cosmic'
+      const mapped = isMap(view)
+      periodicTable.classList.toggle('is-map', mapped)
+      mapPanel.hidden = !mapped
+      if (mapped) map.show(view)
       filterToggle.setAttribute('aria-expanded', 'false')
       filterToggle.setAttribute('aria-controls', isCosmic ? 'cosmic-legend-note' : 'legends')
       periodicTable.classList.toggle('is-cosmic-view', isCosmic)
       cards.forEach((card) => {
         if (isCosmic) card.setAttribute('aria-describedby', `origins-${card.dataset.number}`)
+        else if (mapped) card.setAttribute('aria-describedby', `map-${card.dataset.number}`)
         else card.removeAttribute('aria-describedby')
       })
-      categoryLegend.hidden = isCosmic
+      categoryLegend.hidden = view !== 'categories'
       cosmicLegend.hidden = !isCosmic
       viewButtons.forEach((button) => {
         button.setAttribute('aria-pressed', String(button.dataset.view === view))
@@ -778,6 +837,8 @@ const initial = elements.find((element) => element.number === 6)!
       search.setAttribute('aria-label', strings.searchLabel)
       search.placeholder = compact.matches ? strings.shortSearch : strings.searchPlaceholder
       document.querySelector('#page-heading')!.textContent = strings.heading
+      document.querySelector('#explore-label')!.textContent = exploreLabel()
+      if (isMap(activeView)) map.show(activeView)
       mobileLanguage.value = language
       mobileLanguage.setAttribute('aria-label', strings.language)
       document.querySelector('#language-code')!.textContent = language.toUpperCase()
@@ -844,7 +905,7 @@ const initial = elements.find((element) => element.number === 6)!
       })
 
       showCard(currentCard)
-      if (detailsDialog.open) renderDetails(Number(currentCard.dataset.number))
+      if (detailsDialog.open) renderDetails(Number(detailFields.number.textContent))
       applyVisibility()
     }
 
@@ -938,6 +999,10 @@ const initial = elements.find((element) => element.number === 6)!
     })
 
     function clearActiveFilter() {
+      if (isMap(activeView)) {
+        applyVisibility()
+        return
+      }
       if (activeView === 'cosmic') activeCosmicFilter = ''
       else activeFilter = ''
       const buttons = activeView === 'cosmic' ? cosmicFilters : filters
@@ -958,14 +1023,14 @@ const initial = elements.find((element) => element.number === 6)!
     resetSearch.addEventListener('click', resetResults)
     activeFilterButton.addEventListener('click', clearActiveFilter)
 
-    function openDetails() {
-      renderDetails(Number(currentCard.dataset.number))
-      detailsDialog.showModal()
+    function openDetails(n = Number(currentCard.dataset.number)) {
+      renderDetails(n)
+      if (!detailsDialog.open) detailsDialog.showModal()
       detailsDialog.scrollTop = 0
       document.body.classList.add('has-open-dialog')
     }
 
-    document.querySelector<HTMLButtonElement>('#open-details')!.addEventListener('click', openDetails)
+    document.querySelector<HTMLButtonElement>('#open-details')!.addEventListener('click', () => openDetails())
     document.querySelector<HTMLButtonElement>('#close-details')!.addEventListener('click', () => detailsDialog.close())
     detailsDialog.addEventListener('click', (event) => {
       if (event.target === detailsDialog) detailsDialog.close()
@@ -977,6 +1042,25 @@ const initial = elements.find((element) => element.number === 6)!
       search.placeholder = compact.matches ? strings.shortSearch : strings.searchPlaceholder
       showCard(currentCard)
       applyVisibility()
+    })
+    mapPanel.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('#leave-map')) {
+        setView('categories')
+        document.querySelector<HTMLButtonElement>('#open-explorer')!.focus()
+      }
+    })
+    const explorer = setupExplorer({
+      selection: () => Number(currentCard.dataset.number),
+      openMap(view) {
+        if (detailsDialog.open) detailsDialog.close()
+        search.value = ''
+        listWhileSearching = undefined
+        preferList = false
+        setView(view)
+        mapPanel.querySelector<HTMLElement>('input, select')?.focus({ preventScroll: true })
+        mapPanel.scrollIntoView({ block: 'nearest' })
+      },
+      inspect: openDetails,
     })
     const savedLanguage = localStorage.getItem('periodic-table-language')
     setLanguage(savedLanguage === 'sv' || savedLanguage === 'el' ? savedLanguage : 'en')

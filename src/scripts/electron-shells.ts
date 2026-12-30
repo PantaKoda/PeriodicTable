@@ -2,7 +2,7 @@ import { elementPhysicsByNumber } from '../data/element-physics'
 import { elements } from '../data/elements'
 
 // Expand the noble-gas core, then sum the occupied subshells by principal quantum number.
-function populations(number: number): number[] {
+export function populations(number: number): number[] {
   const config = elementPhysicsByNumber[number].electronConfig.normalize('NFKC')
   const core = config.match(/^\[(\w+)\]/)
   const shells = core ? populations(elements.find((element) => element.symbol === core[1])!.number) : []

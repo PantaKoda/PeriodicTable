@@ -2535,3 +2535,13 @@ if (elementPhysics.length !== 118) {
 export const elementPhysicsByNumber = Object.fromEntries(
   elementPhysics.map((record) => [record.atomicNumber, record]),
 ) as Record<number, ElementPhysics>
+
+// Simplified phases at 1 atm. The tabulated transition temperature is the
+// start of the hotter phase. A missing boiling point leaves that interval unknown.
+export function phaseAt(n: number, k: number) {
+  const { meltingK, boilingK, meltingNote } = elementPhysicsByNumber[n]
+  if (boilingK !== null && k >= boilingK) return 'Gas'
+  if (meltingNote === 'sublimes' || (meltingK !== null && k < meltingK)) return 'Solid'
+  if (boilingK !== null && (meltingK !== null || meltingNote === 'no-solid-1atm')) return 'Liquid'
+  return 'Unknown'
+}
