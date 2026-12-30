@@ -3,6 +3,7 @@ import { accents, subjects } from './core.ts'
 import { biology, biologyGroup } from './biology'
 import { labs, catalog, atlas, byId, featured } from './catalog'
 import { experiment } from './player'
+import { attachPromo, musclePromo, muscleAtlas } from './muscleAtlas'
 
 const app = $('app')
 const language = $<HTMLSelectElement>('lang')
@@ -92,6 +93,7 @@ function home() {
    <label class="search">${icon('search')}<input type="search" id="search" placeholder="${tr('Search experiments…|Sök experiment…|Αναζήτηση πειραμάτων…')}" aria-label="${tr(names.library)}"></label>
   </div>
   <div id="topics">${topics.map((i) => `<button data-index="${i}" style="--chip:${accents[i] ?? '#ffd456'}">${i >= 0 ? '<i></i>' : ''}${tr(topicName(i))}</button>`).join('')}</div>
+  ${musclePromo()}
   <div id="grid"></div><button id="more"></button>
  </div>`
   let frame = 0,
@@ -161,6 +163,7 @@ function home() {
   const input = $<HTMLInputElement>('search')
   input.value = query
   const grid = $('grid')
+  const promo = attachPromo()
   const buttons = Array.from($('topics').querySelectorAll('button'))
   function filter() {
     if (showingBiology !== (section === biologyGroup)) {
@@ -168,6 +171,7 @@ function home() {
       feature()
     }
     const words = normalize(query).trim().split(/\s+/)
+    const showPromo = promo(section === -1 || section === biologyGroup, words)
     const results = catalog.filter((i) => {
       if (section === atlasIndex ? !atlas.has(i.id) : section !== -1 && section !== i.group) return false
       const text = normalize(
@@ -186,9 +190,9 @@ function home() {
     buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(topics[i] === section)))
     if (section === biologyGroup && location.hash !== '#biology') history.replaceState(null, '', '#biology')
     if (section !== biologyGroup && location.hash === '#biology') history.replaceState(null, '', '#home')
-    $('total').textContent = String(results.length)
+    $('total').textContent = String(results.length + Number(showPromo))
     const more = $('more')
-    more.hidden = limit >= results.length && results.length > 0
+    more.hidden = limit >= results.length && (results.length > 0 || showPromo)
     more.textContent = results.length
       ? tr('Show more|Visa fler|Περισσότερα') + ' ↓'
       : tr('No match · Reset search|Inga träffar · Rensa|Χωρίς αποτέλεσμα · Καθαρισμός')
@@ -264,7 +268,10 @@ function render(keepState = false) {
     tr('Periodic Table|Periodiska systemet|Περιοδικός πίνακας') + ' ↗'
   const [id, search] = location.hash.slice(1).split('?')
   const item = labs.find((i) => i.id === id)
-  if (item) {
+  if (id === 'muscles') {
+    destroy = muscleAtlas(app, keepState && current ? current : new URLSearchParams(search))
+    window.scrollTo(0, 0)
+  } else if (item) {
     document.title = tr(item.name) + ' · Numerica'
     destroy = experiment(app, item, keepState && current ? current : new URLSearchParams(search))
     window.scrollTo(0, 0)

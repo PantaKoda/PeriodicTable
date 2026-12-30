@@ -35,7 +35,11 @@ The locally hosted gallery uses resized WebP copies. The photographer or contrib
 
 ## Numerica
 
-Open **Explore → Numerica** or visit `/numerica/`. It runs locally in the browser and shares the table’s English, Swedish and Greek preference. Search across the 100 experiments or filter by human biology, computational math, probability, statistics, physics, numerical methods, chaos and complexity, or the 18 distributions in the atlas.
+Open **Explore → Numerica** or visit `/numerica/`. It runs locally in the browser and shares the table’s English, Swedish and Greek preference. Search the 100 experiments and the muscle atlas, or filter by human biology, computational math, probability, statistics, physics, numerical methods, chaos and complexity, or the 18 distributions in the atlas.
+
+**Muscles in motion** at `/numerica/#muscles` pairs an articulated 3D figure with 65 movements and 103 selectable muscles or muscle sections. Drag horizontally or use the arrow keys to rotate the figure. Tap a muscle or find one by region, name or action. Switch sides, zoom, isolate a deep muscle and use the playback slider to compare the pose with the start. In the two-joint comparisons, adjust the final angles independently. For example, try `/numerica/#muscles?move=hamstrings&angles=70,0&pose=100` and increase the knee bend.
+
+Gold and blue indicate relative shortening and lengthening from the starting pose. The percentage is movement progress. The atlas combines the directions of joint movements with simplified muscle actions. Its attachment sites, proportions and changes in shape are illustrative. It does not measure muscle activation, force, strain or safe exercise limits. The atlas links to the relevant OpenStax anatomy chapters.
 
 **Human biology** at `/numerica/#biology` features 12 animated experiments. Follow blood through the heart, compare breathing patterns, explore blood flow and oxygen binding, trace nerve impulses and the knee reflex, focus the eye, locate sounds in the cochlea, move a load on the forearm, or investigate kidney filtration, heat balance and sleep. Each lab includes a reference and an explanation of the model. The drawings are schematic, timing is scaled and the example values have no individual clinical interpretation.
 

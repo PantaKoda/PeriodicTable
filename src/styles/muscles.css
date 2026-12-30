@@ -1,0 +1,654 @@
+#muscle-promo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  overflow: hidden;
+  border: var(--rule);
+  box-shadow: var(--lift);
+  background: #ff9e95;
+  border-radius: 17px;
+  margin-top: 16px;
+}
+#muscle-promo canvas {
+  width: 112px;
+  height: 98px;
+  background: var(--night);
+  object-fit: cover;
+  border-right: var(--rule);
+}
+#muscle-promo b {
+  display: block;
+  font-weight: 840;
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+#muscle-promo small {
+  display: block;
+  margin-top: 4px;
+  font-size: 1rem;
+  font-weight: 650;
+}
+#muscle-promo svg {
+  margin: 0 20px 0 auto;
+  width: 28px;
+  height: 28px;
+}
+#atlas {
+  --short: #ffae39;
+  --long: #52dff8;
+  --still: #ce7782;
+}
+#atlas .short {
+  color: var(--short);
+}
+#atlas .long {
+  color: var(--long);
+}
+#atlas .still {
+  color: var(--still);
+}
+#atlas button,
+#atlas select {
+  min-width: 0;
+}
+#atlas select {
+  font-size: 1rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+#atlas button[aria-pressed='true'] {
+  color: white;
+  background: var(--ink);
+}
+.ma-crumb,
+.ma-crumb a,
+.ma-title,
+.ma-angles,
+.ma-role,
+.ma-tools,
+.ma-key,
+.ma-legend,
+.ma-fiber > div,
+#ma-dialog > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ma-title,
+.ma-crumb,
+.ma-role,
+.ma-fiber > div,
+#ma-dialog > div:first-child {
+  justify-content: space-between;
+}
+.ma-crumb a {
+  font-weight: 770;
+}
+.ma-crumb button {
+  font-size: 0.92rem;
+}
+#ma-notice {
+  display: block;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.ma-title {
+  margin: 14px 0 24px;
+}
+.ma-title h1 {
+  font-size: clamp(2rem, 4vw, 3.8rem);
+}
+#ma-find {
+  background: var(--tone);
+}
+#ma-find b {
+  border: var(--rule);
+  border-radius: 8px;
+  padding: 2px 6px;
+  background: var(--white);
+}
+.ma-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.43fr) minmax(355px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.ma-stage,
+.ma-panel,
+#ma-dialog {
+  border: var(--rule);
+  border-radius: 20px;
+  box-shadow: var(--lift);
+  overflow: hidden;
+  background: var(--white);
+  min-width: 0;
+}
+.ma-stage {
+  position: sticky;
+  top: 10px;
+  scroll-margin-top: 12px;
+}
+.ma-pick,
+.ma-play {
+  display: grid;
+  align-items: center;
+  gap: 10px;
+  background: var(--tone);
+  padding: 12px 16px;
+}
+.ma-pick {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  border-bottom: var(--rule);
+}
+.ma-pick button,
+.ma-play button {
+  padding: 0;
+}
+#ma-motion {
+  width: 100%;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+.ma-view {
+  background:
+    radial-gradient(ellipse at 50% 40%, #34375670, transparent 70%),
+    linear-gradient(90deg, #ffffff08 1px, transparent 1px), linear-gradient(#ffffff08 1px, transparent 1px),
+    var(--night);
+  background-size:
+    auto,
+    32px 32px,
+    32px 32px,
+    auto;
+  padding: 11px 0 10px;
+}
+.ma-angles {
+  justify-content: center;
+  gap: 6px;
+}
+.ma-view button {
+  background: #292c43;
+  color: white;
+  box-shadow: none;
+  border: 1.5px solid #6b7086;
+  min-height: 37px;
+  font-size: 0.92rem;
+  padding: 5px 15px;
+}
+#atlas .ma-view [aria-pressed='true'] {
+  background: var(--white);
+  color: var(--ink);
+}
+.ma-canvas {
+  position: relative;
+  height: clamp(290px, 52dvh, 624px);
+  width: 100%;
+}
+#ma-body {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: pan-y;
+}
+#ma-body:active {
+  cursor: grabbing;
+}
+.ma-view p {
+  text-align: center;
+  color: #e4e6f4;
+  font-size: 0.92rem;
+  line-height: 1.22;
+}
+#ma-callout {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: calc(100% - 24px);
+  margin: 9px auto 0;
+  border: 1px solid #52556d;
+  font-size: 0.98rem;
+  box-shadow: none;
+  padding: 7px 8px;
+  gap: 4px 10px;
+}
+#ma-callout span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#ma-callout span::before {
+  content: '';
+  border: 2px solid #fff4ae;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: none;
+}
+.ma-zooms {
+  display: grid;
+  gap: 8px;
+  position: absolute;
+  bottom: 9px;
+  right: 13px;
+}
+.ma-zooms button {
+  font-size: 1.45rem;
+  font-weight: 500;
+  min-height: 42px;
+  width: 42px;
+  padding: 0;
+}
+.ma-play {
+  grid-template-columns: 44px minmax(0, 1fr) 46px auto 44px;
+  border-top: var(--rule);
+}
+#ma-play {
+  background: var(--ink);
+  color: var(--white);
+  box-shadow: none;
+}
+#ma-rate {
+  padding: 3px 7px;
+}
+#ma-percent {
+  text-align: center;
+  font-weight: 780;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+.ma-legend {
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 6px;
+  border-top: var(--rule);
+}
+#atlas .ma-key {
+  font-weight: 760;
+  font-size: 1rem;
+  gap: 6px;
+  color: var(--ink);
+}
+#atlas .ma-key i {
+  border-radius: 5px;
+  border-width: 1.5px;
+  width: 16px;
+  height: 16px;
+}
+.ma-key.short i {
+  background: var(--short);
+}
+.ma-key.long i {
+  background: var(--long);
+}
+.ma-key.still i {
+  background: var(--still);
+}
+.ma-info {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+.ma-panel {
+  padding: 20px 22px;
+}
+.ma-role button {
+  box-shadow: none;
+  min-height: 36px;
+  font-size: 0.9rem;
+  padding: 5px 10px;
+  flex-shrink: 0;
+}
+#ma-area {
+  font-size: 0.77rem;
+}
+#ma-part {
+  margin: 8px 0 15px;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.5rem, 2.1vw, 2.1rem);
+}
+.ma-tools {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ma-tools button {
+  flex: auto;
+  padding: 6px 9px;
+  font-size: 0.95rem;
+}
+#ma-list {
+  background: var(--yellow);
+}
+.ma-fiber {
+  margin: 18px 0;
+  border-radius: 13px;
+  padding: 14px 16px;
+  background: var(--night);
+  color: white;
+  line-height: 1.2;
+}
+.ma-fiber > div {
+  font-size: 0.96rem;
+}
+.ma-fiber strong {
+  text-align: right;
+}
+.ma-fiber svg {
+  display: block;
+  width: 100%;
+  max-height: 68px;
+}
+.ma-fiber small {
+  display: block;
+  color: #e0e0ef;
+  font-size: 0.87rem;
+}
+.ma-panel h3 {
+  font-size: 1.06rem;
+  margin-bottom: 5px;
+}
+.ma-try {
+  display: grid;
+  gap: 7px;
+  margin-top: 15px;
+  font-weight: 740;
+}
+.ma-try select {
+  width: 100%;
+}
+.ma-changes h2,
+.ma-pair h2 {
+  font-size: 1.4rem;
+}
+.ma-pair p {
+  font-size: 0.92rem;
+  margin-top: 12px;
+}
+#ma-compare {
+  margin-top: 12px;
+  width: 100%;
+}
+#ma-adjust label {
+  margin-top: 13px;
+  font-size: 0.95rem;
+}
+#ma-mini {
+  display: none;
+  background: var(--night);
+  border-radius: 14px;
+  overflow: hidden;
+  text-align: center;
+  margin-top: 12px;
+}
+#ma-mini canvas {
+  width: 100%;
+  height: auto;
+  max-height: 230px;
+  object-fit: contain;
+  display: block;
+}
+#ma-mini b {
+  display: block;
+  padding: 7px 10px 12px;
+}
+#ma-compared {
+  margin-top: 5px;
+  font-weight: 620;
+  font-size: 0.94rem;
+}
+#ma-groups > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+}
+#ma-groups .ma-key {
+  width: 100%;
+}
+#ma-groups button {
+  padding: 7px 10px;
+  font-size: 0.9rem;
+  min-height: 39px;
+  font-weight: 670;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ma-explain {
+  margin-top: 24px;
+}
+.ma-explain summary {
+  font-weight: 770;
+  font-size: 1.08rem;
+  cursor: pointer;
+}
+.ma-explain p {
+  max-width: 83ch;
+  margin-block: 14px;
+}
+.ma-explain div {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.ma-explain a {
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#ma-dialog {
+  width: min(490px, 94%);
+  max-height: 86dvh;
+  padding: 18px;
+  color: var(--ink);
+}
+#ma-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+#ma-dialog::backdrop {
+  background: #131629a6;
+}
+#ma-dialog h2 {
+  font-size: 1.72rem;
+}
+#ma-close {
+  font-size: 1.7rem;
+  padding: 0;
+  width: 42px;
+}
+#ma-search {
+  width: 100%;
+  padding: 11px 12px;
+  border: var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+}
+#ma-results {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#ma-results button {
+  width: 100%;
+  justify-content: space-between;
+  box-shadow: none;
+  border: 0;
+  border-bottom: 1px solid #d5ccbd;
+  border-radius: 0;
+  text-align: left;
+  padding: 12px 5px;
+}
+#ma-results button:hover {
+  background: #fff2c2;
+}
+#ma-results small {
+  display: block;
+  margin-top: 4px;
+  color: #625b5a;
+  font-weight: 600;
+}
+body:has(#ma-dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 860px) {
+  #ma-mini {
+    display: block;
+  }
+  .ma-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .ma-stage {
+    position: relative;
+    top: 0;
+  }
+  .ma-canvas {
+    height: clamp(264px, 42dvh, 490px);
+  }
+  .ma-title {
+    margin: 9px 0 18px;
+  }
+  .ma-title h1 {
+    font-size: clamp(1.6rem, 5.6vw, 2.8rem);
+  }
+  #ma-find {
+    font-size: 0.92rem;
+    padding: 6px 10px;
+    flex: none;
+  }
+}
+@media (max-width: 600px) {
+  #muscle-promo {
+    gap: 12px;
+    border-radius: 15px;
+  }
+  #muscle-promo canvas {
+    width: 23%;
+    height: 94px;
+    flex: none;
+  }
+  #muscle-promo b {
+    font-size: 1.17rem;
+  }
+  #muscle-promo small {
+    font-size: 0.83rem;
+    line-height: 1.22;
+  }
+  #muscle-promo svg {
+    margin-right: 10px;
+    width: 20px;
+  }
+  .ma-title {
+    gap: 8px;
+  }
+  #ma-find {
+    font-size: 0;
+    gap: 2px;
+  }
+  #ma-find b {
+    font-size: 0.8rem;
+    margin-left: 4px;
+  }
+  .ma-crumb {
+    font-size: 0.92rem;
+  }
+  .ma-crumb button {
+    font-size: 0.85rem;
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .ma-crumb a {
+    gap: 4px;
+  }
+  .ma-pick,
+  .ma-play {
+    padding: 10px;
+    gap: 7px;
+  }
+  .ma-pick {
+    grid-template-columns: 39px minmax(0, 1fr) 39px;
+  }
+  #ma-motion {
+    font-size: 1rem;
+    padding-inline: 7px;
+  }
+  .ma-play {
+    grid-template-columns: 38px minmax(0, 1fr) 40px auto 38px;
+  }
+  #ma-rate {
+    max-width: 58px;
+    padding-inline: 4px;
+  }
+  #ma-percent {
+    font-size: 0.85rem;
+  }
+  .ma-view button {
+    font-size: 0.88rem;
+  }
+  .ma-zooms {
+    right: 7px;
+    bottom: 2px;
+  }
+  .ma-zooms button {
+    width: 36px;
+    min-height: 37px;
+    font-size: 1.3rem;
+  }
+  .ma-view p {
+    font-size: 0.82rem;
+    padding-inline: 6px;
+  }
+  #atlas .ma-key {
+    font-size: 0.87rem;
+    gap: 4px;
+  }
+  #atlas .ma-key i {
+    width: 13px;
+    height: 13px;
+  }
+  .ma-panel {
+    padding: 15px;
+  }
+  .ma-fiber {
+    padding: 12px;
+  }
+  .ma-fiber > div {
+    font-size: 0.87rem;
+  }
+  .ma-legend {
+    padding: 9px 4px;
+    gap: 4px;
+  }
+}
+@media (max-width: 360px) {
+  .ma-crumb button svg {
+    display: none;
+  }
+  .ma-legend .ma-key {
+    font-size: 0.76rem !important;
+  }
+  .ma-title h1 {
+    font-size: 1.42rem;
+  }
+  .ma-play {
+    gap: 5px;
+  }
+  .ma-pick,
+  .ma-play {
+    padding-inline: 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .ma-stage {
+    position: relative;
+    top: 0;
+  }
+  .ma-canvas {
+    height: 60vh;
+  }
+}
