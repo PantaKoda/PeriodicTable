@@ -139,7 +139,8 @@
   .element-inspector { order: 3; }
   footer { order: 4; }
 
-  .page-shell:not(:has(.filter-toggle[aria-expanded='true'])) #legends,
+  .page-shell:has(.filter-toggle[aria-expanded='false']) #legends:has(.cosmic-legend[hidden]),
+  .page-shell:has(.filter-toggle[aria-expanded='false']) .cosmic-legend-note,
   .page-shell:has(.filter-toggle[aria-expanded='true']) .active-filter {
     display: none;
   }
@@ -168,6 +169,45 @@
 
   .legend-swatch { border-radius: 4px; }
   .legend-clear { display: none; }
+
+  .cosmic-legend:not([hidden]) {
+    display: block;
+    margin-block: -5px;
+    padding: 6px;
+  }
+
+  .cosmic-legend-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px;
+    align-items: stretch;
+  }
+
+  .cosmic-legend .legend-item {
+    min-height: 36px;
+    font-size: clamp(0.75rem, 3.3vw, 0.86rem);
+    gap: 6px;
+    line-height: 1.1;
+  }
+
+  .cosmic-legend .legend-clear:not([hidden]) {
+    display: block;
+    min-height: 36px;
+    border-radius: 6px;
+    margin: 0;
+    box-shadow: none;
+  }
+
+  .cosmic-legend .legend-item:hover:not([aria-pressed='true'], :focus-visible) {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
+  .cosmic-legend .legend-item[aria-pressed='true'] {
+    background: var(--paper);
+    box-shadow: none;
+  }
+
+  .cosmic-legend-note { padding: 8px; }
 
   .active-filter {
     align-self: flex-start;
@@ -301,6 +341,7 @@
   }
 
   .is-list .element-card::after {
+    grid-area: 1 / 5;
     content: '';
     width: 8px;
     height: 8px;
@@ -310,6 +351,17 @@
   }
 
   .is-list strong { font-size: 1.5rem; }
+  .is-list.is-cosmic-view .list-origins {
+    display: block;
+    grid-area: 2 / 1 / 3 / -1;
+    text-align: left;
+    justify-self: stretch;
+    border-top: 1px solid rgb(0 0 0 / 35%);
+    padding: 6px 4px 3px;
+    font-size: 0.8rem;
+    font-weight: 640;
+  }
+
   .is-list .element-name {
     display: block;
     font-size: 1rem;
@@ -341,6 +393,7 @@
     grid-template-areas:
       'symbol name diagram'
       'symbol category diagram'
+      'origins origins origins'
       'stats stats stats'
       'fact fact fact'
       'actions actions actions';
@@ -352,6 +405,9 @@
     border-radius: 16px;
     box-shadow: 4px 4px var(--ink);
   }
+
+  #inspector-origins { grid-area: origins; }
+  #inspector-origins:not([hidden]) + .inspector-stats { margin-top: 0; }
 
   .inspector-copy, .inspector-title-row, .inspector-title-row > div {
     display: contents;
@@ -540,6 +596,7 @@
 }
 
 @media (min-width: 690px) and (max-width: 1200px) {
+  .cosmic-legend-items { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
   .controls { grid-template-columns: minmax(0, 1fr) 48px minmax(302px, 0.9fr); }
   .control-actions { grid-column: auto; }
 }
@@ -550,6 +607,7 @@
     grid-template-areas:
       'symbol name diagram stats'
       'symbol category diagram stats'
+      'origins origins origins origins'
       'fact fact fact actions';
     padding: 18px;
   }

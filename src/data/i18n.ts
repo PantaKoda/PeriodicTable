@@ -63,6 +63,10 @@ interface UiStrings {
   filterCosmic: string
   cosmicDefaultNote: string
   cosmicOriginTitle: string
+  cosmicInfo: string
+  discovery: string
+  ancient: string
+  unknownDiscoverer: string
   cosmicModelNote: string
 }
 
@@ -133,8 +137,12 @@ export const ui: Record<Language, UiStrings> = {
     viewCosmic: 'Cosmic origins',
     filterCosmic: 'Filter elements by cosmic origin',
     cosmicDefaultNote:
-      'Approximate solar-system element origins (Johnson 2019; Kobayashi et al. 2020). Select a star type to shine the elements it forged.',
+      'Colors show how elements in the solar system formed. Select a source to highlight its elements or an element to see its estimated shares.',
     cosmicOriginTitle: 'Cosmic origin',
+    cosmicInfo: 'About the cosmic origins',
+    discovery: 'Discovery & history',
+    ancient: 'Antiquity',
+    unknownDiscoverer: 'No single discoverer is known',
     cosmicModelNote: 'Approximate solar-system nucleosynthesis shares from astrophysical models (Johnson 2019; Kobayashi et al. 2020).',
   },
   sv: {
@@ -197,8 +205,12 @@ export const ui: Record<Language, UiStrings> = {
     viewCosmic: 'Kosmiskt ursprung',
     filterCosmic: 'Filtrera grundämnen efter kosmiskt ursprung',
     cosmicDefaultNote:
-      'Ungefärligt kosmiskt ursprung i solsystemet (Johnson 2019; Kobayashi m.fl. 2020). Välj en stjärntyp för att lysa upp de grundämnen den skapade.',
+      'Färgerna visar hur grundämnena i solsystemet bildades. Välj ett ursprung för att markera grundämnena eller ett grundämne för att se de uppskattade andelarna.',
     cosmicOriginTitle: 'Kosmiskt ursprung',
+    cosmicInfo: 'Om grundämnenas kosmiska ursprung',
+    discovery: 'Upptäckt och historia',
+    ancient: 'Forntiden',
+    unknownDiscoverer: 'Ingen enskild upptäckare är känd',
     cosmicModelNote: 'Ungefärliga andelar i solsystemet enligt astrofysikaliska nukleosyntesmodeller (Johnson 2019; Kobayashi m.fl. 2020).',
   },
   el: {
@@ -261,8 +273,12 @@ export const ui: Record<Language, UiStrings> = {
     viewCosmic: 'Κοσμική προέλευση',
     filterCosmic: 'Φιλτράρισμα στοιχείων ανά κοσμική προέλευση',
     cosmicDefaultNote:
-      'Προσεγγιστική κοσμική προέλευση στο ηλιακό σύστημα (Johnson 2019· Kobayashi κ.ά. 2020). Επιλέξτε έναν τύπο άστρου για να φωτίσετε τα στοιχεία που δημιούργησε.',
+      'Τα χρώματα δείχνουν πώς σχηματίστηκαν τα στοιχεία του ηλιακού συστήματος. Επιλέξτε μια πηγή για να δείτε τα στοιχεία της ή ένα στοιχείο για να δείτε τα εκτιμώμενα ποσοστά.',
     cosmicOriginTitle: 'Κοσμική προέλευση',
+    cosmicInfo: 'Σχετικά με την κοσμική προέλευση',
+    discovery: 'Ανακάλυψη και ιστορία',
+    ancient: 'Αρχαιότητα',
+    unknownDiscoverer: 'Δεν γνωρίζουμε ποιος το ανακάλυψε πρώτος',
     cosmicModelNote: 'Προσεγγιστικά ποσοστά πυρηνοσύνθεσης στο ηλιακό σύστημα από αστροφυσικά μοντέλα (Johnson 2019· Kobayashi κ.ά. 2020).',
   },
 }
