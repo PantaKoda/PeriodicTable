@@ -110,6 +110,7 @@ export function setupExplorer(nav: Navigation) {
     cleanup?.()
     cleanup = undefined
     back.hidden = !key || fromDetails
+    $('numerica').hidden = Boolean(key)
     back.setAttribute('aria-label', exploreLabel())
     $('tool-close').setAttribute('aria-label', closeLabel())
     heading.textContent = key ? local(tools[key]) : exploreLabel()
