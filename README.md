@@ -33,6 +33,19 @@ Drag the **3D atom** or use arrow keys to rotate it. Shells represent electron c
 
 The locally hosted gallery uses resized WebP copies. The photographer or contributing institution, original file page and license for each sample appear in the gallery and in [samples.ts](src/data/samples.ts). The individual images retain their listed licenses, including the same license for resized CC BY-SA images. The [Periodic Table JSON project](https://github.com/Bowserinator/Periodic-Table-JSON) helped locate source images on Wikimedia Commons and Images of Chemical Elements. The daily feature rotates through elements with available photographs according to the visitor’s local calendar.
 
+## Numerica
+
+Open **Explore → Numerica** or visit `/numerica/`. It runs locally in the browser and shares the table’s English, Swedish and Greek preference. Search across the 88 experiments or filter by computational math, probability, statistics, physics, numerical methods, chaos and complexity, or the 18 distributions in the atlas.
+
+- Try `/numerica/#orbits` to compare four solvers on the same orbit. Change the step size and switch between energy, angular momentum, position error and time. Timings reflect browser timer precision and device load.
+- In `/numerica/#diffusion`, change the view to compare particle paths, observed frequencies, the heat kernel and a finite difference grid at the same step. In `/numerica/#regression`, drag an observation to see its effect on a line of best fit.
+- The player can pause, step forward, change speed or replay a trial. Measurements track recent frames. The notebook includes equations, locally loaded TypeScript source and a prediction quiz. Motion starts paused when the browser requests reduced motion.
+- **Copy link** saves the parameters, pseudorandom seed and step. Freehand changes on the canvas are local to the current run. **New sample** changes the seed. Lengthy simulations may take several frames to reach a distant step.
+
+These are educational models. Physics examples use simplified geometries and scaled units, including a two-dimensional lattice for flow and a one-dimensional Burgers model for turbulence. The atlas uses finite plot windows and numerical integration for some continuous CDFs. Paired distributions show the first variable in their marginal plots and summary statistics.
+
+The model modules in [src/numerica](src/numerica) define the initial parameters, equations, simulation steps and canvas drawings. [Tests](tests/numerica.test.mjs) cover the catalog, seeded playback and selected reference calculations.
+
 ## Local development
 
 Requires Node.js 22 or later.

@@ -1,0 +1,37 @@
+---
+import Layout from '../layouts/Layout.astro'
+import '@fontsource-variable/inter-tight'
+import '../styles/numerica.css'
+---
+<Layout title="Numerica · Interactive science lab" description="Explore mathematics, probability, statistics, physics, numerical methods and chaos through interactive experiments.">
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#home">
+        <svg width="48" height="48" viewBox="0 0 52 52" fill="none" stroke="#18181c" stroke-width="2.7" aria-hidden="true">
+          <rect x="4" y="6" width="44" height="41" rx="12" fill="#18181c"/>
+          <rect x="2" y="3" width="44" height="41" rx="12" fill="#ffd456"/>
+          <path d="M7 28Q13 24 16 15C21 -2 23 51 30 32Q33 22 41 18" stroke-linecap="round" stroke-width="3.3"/>
+          <circle cx="26" cy="27" r="5" fill="#ff91b6"/>
+        </svg>
+        Numerica
+      </a>
+      <a href="/" id="chemistry"></a>
+      <label class="locale">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12h20"/></svg>
+        <b id="locale-label">EN</b>⌄
+        <select id="lang" aria-label="Language">
+          <option value="en">English</option>
+          <option value="sv">Svenska</option>
+          <option value="el">Ελληνικά</option>
+        </select>
+      </label>
+    </div>
+  </header>
+  <main class="wrap" id="app">
+    <noscript>Numerica requires JavaScript to run the simulations.</noscript>
+  </main>
+  <footer class="wrap"><b>Numerica</b><a href="/" id="chemistry-link">Periodic Table ↗</a></footer>
+  <script>
+    import '../numerica/app'
+  </script>
+</Layout>
