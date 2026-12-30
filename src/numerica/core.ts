@@ -7,8 +7,9 @@ export const subjects = [
   'Physics|Fysik|Φυσική',
   'Numerical methods|Numeriska metoder|Αριθμητικές μέθοδοι',
   'Chaos & complexity|Kaos och komplexitet|Χάος και πολυπλοκότητα',
+  'Human biology|Människans biologi|Βιολογία του ανθρώπου',
 ]
-export const accents = ['#b8a4ff', '#ffd456', '#f8a7cd', '#70cef9', '#ff9973', '#75dfbb']
+export const accents = ['#b8a4ff', '#ffd456', '#f8a7cd', '#70cef9', '#ff9973', '#75dfbb', '#ff928d']
 export const colors = ['#6deaff', '#ffce60', '#ff83b0', '#94f3b3', '#bb9bff', '#ff9973']
 export const [blue, gold, pink, green, purple] = colors
 export const tau = 2 * Math.PI
@@ -103,6 +104,7 @@ export interface Lab {
   start: number
   fps: number
   derivation?: string
+  theory?: string
   history?: string
 }
 export function lab(

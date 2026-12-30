@@ -10,6 +10,7 @@ import { mechanics } from '../src/numerica/mechanics.ts'
 import { fields, fluid } from '../src/numerica/fields.ts'
 import { chaos } from '../src/numerica/chaos.ts'
 import { bridges } from '../src/numerica/bridges.ts'
+import { biology, beat } from '../src/numerica/biology.ts'
 
 const labs = [
   ...math,
@@ -21,6 +22,7 @@ const labs = [
   ...fields,
   ...chaos,
   ...bridges,
+  ...biology,
 ]
 // No browser dependency. Numerical models use the same plotting calls as on the
 // page, with drawing replaced by coordinate checks in this smoke test.
@@ -80,6 +82,51 @@ test('opening a seeded step directly reproduces the readings from playback', () 
     // Estimated runtimes vary even on the same machine.
     assert.deepEqual(run(item.id)(t, true), next(t, true), item.id)
   }
+})
+test('human biology has translated explanations and finite readings at slider limits', () => {
+  assert.equal(biology.length, 12)
+  for (const item of biology) {
+    assert.equal(item.theory.split('|').filter(Boolean).length, 3)
+    for (const bound of ['min', 'max']) {
+      const frame = run(
+        item.id,
+        item.params.map((p) => p[bound]),
+      )
+      for (let t = 0; t <= item.steps; t++) {
+        for (const v of frame(t)) assert.ok(typeof v === 'number' ? Number.isFinite(v) : v.length, item.id)
+      }
+    }
+  }
+})
+test('circulation, oxygen uptake and ventilation obey the model equations', () => {
+  near(beat(72, 70, 0).output, 5.04)
+  near(beat(60, 70, 0.6).volume - beat(60, 70, 0.96).volume, 70)
+  near(run('vessels', { 0: 0.5 })(12)[0], 1 / 16)
+  near(run('oxygen')(52)[0], 50)
+  const deep = run('lungs')(0),
+    shallow = run('lungs', { 0: 20, 1: 300 })(0)
+  near(deep[1], shallow[1])
+  near(deep[2], 4.2)
+  near(shallow[2], 3)
+})
+test('sensory and mechanical models have the expected timing and equilibrium', () => {
+  const nerve = run('neuron')(300)
+  near(nerve[0], 50)
+  near(nerve[1], 50)
+  near(run('reflex')(0)[3], 32)
+  near(run('muscle')(0)[0], (3 * 9.81 * 0.3) / 0.04)
+  near(run('vision')(120)[0], 0)
+  near(run('hearing', { 0: 6 })(20)[2], 0)
+  near(run('hearing', { 0: 0 })(20)[2], 100)
+})
+test('water and energy balances close and sleep pressure changes direction', () => {
+  const [urine, filtered, returned] = run('kidneys')(240)
+  near(urine + returned, filtered)
+  near(urine, 1.8)
+  near(run('heat-balance', { 2: 110 })(300)[0], 0)
+  const sleep = run('sleep')
+  assert.ok(sleep(0)[0] > sleep(84)[0])
+  assert.ok(sleep(84)[0] < sleep(276)[0])
 })
 test('root solvers converge and flag a flat secant', () => {
   for (const method of [0, 1, 2]) {

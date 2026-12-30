@@ -7,13 +7,26 @@ import { numerics } from './numerics'
 import { fields } from './fields'
 import { chaos } from './chaos'
 import { bridges } from './bridges'
+import { biology } from './biology'
 import type { Lab } from './core.ts'
 
-const modules = { math, probability, distributions, statistics, mechanics, numerics, fields, chaos, bridges }
+const modules = {
+  math,
+  probability,
+  distributions,
+  statistics,
+  mechanics,
+  numerics,
+  fields,
+  chaos,
+  bridges,
+  biology,
+}
 export const labs = Object.values(modules).flat()
 export const byId = Object.fromEntries(labs.map((lab) => [lab.id, lab]))
-export const featured = ['lorenz', 'orbits', 'galton', 'fourier', 'pendulum', 'regression']
+export const featured = ['heart', 'lorenz', 'orbits', 'galton', 'fourier', 'pendulum', 'regression']
 const first = [
+  'heart',
   'lorenz',
   'orbits',
   'galton',
@@ -30,6 +43,18 @@ const first = [
 export const catalog = [...first.map((id) => byId[id]), ...labs.filter((item) => !first.includes(item.id))]
 export const atlas = new Set(distributions.map((d) => d.id))
 export const links: Record<string, string[]> = {
+  heart: ['lungs', 'vessels', 'oxygen', 'muscle', 'pendulum'],
+  lungs: ['oxygen', 'heart', 'diffusion', 'gas'],
+  vessels: ['heart', 'kidneys', 'flow', 'turbulence'],
+  oxygen: ['lungs', 'heart', 'vessels', 'diffusion'],
+  neuron: ['reflex', 'hearing', 'vision', 'dispersion'],
+  reflex: ['neuron', 'muscle', 'pendulum'],
+  muscle: ['reflex', 'heat-balance', 'heart', 'pendulum'],
+  vision: ['hearing', 'neuron', 'roots', 'slits'],
+  hearing: ['vision', 'neuron', 'fourier', 'dispersion'],
+  kidneys: ['vessels', 'heart', 'diffusion', 'heat-balance'],
+  'heat-balance': ['muscle', 'kidneys', 'sleep', 'diffusion'],
+  sleep: ['neuron', 'heat-balance', 'kuramoto', 'exponential'],
   diffusion: ['walks', 'normal', 'gas', 'reaction', 'lifetimes'],
   lifetimes: ['exponential', 'poisson', 'diffusion', 'stiff'],
   orbits: ['gravity', 'stability', 'pendulum', 'adaptive'],
@@ -47,6 +72,7 @@ const mixed: Record<number, string[]> = {
   3: ['orbits', 'diffusion', 'ising', 'lorenz', 'kuramoto', 'percolation'],
   4: ['precision', 'pendulum', 'gravity', 'maxwell', 'flow'],
   5: ['gravity', 'pendulum', 'tree', 'turbulence'],
+  6: ['heart', 'lungs', 'neuron', 'sleep'],
 }
 export const related = (item: Lab) =>
   (links[item.id] ?? [...Object.keys(links).filter((k) => links[k].includes(item.id)), ...mixed[item.group]])
@@ -64,8 +90,42 @@ export const references = [
   ['OpenStax · University Physics', 'https://openstax.org/subjects/science'],
   ['Fundamentals of Numerical Computation', 'https://fncbook.com/'],
   ['Wolfram MathWorld · Dynamical Systems', 'https://mathworld.wolfram.com/topics/DynamicalSystems.html'],
+  [
+    'OpenStax · Anatomy and Physiology',
+    'https://openstax.org/books/anatomy-and-physiology-2e/pages/1-introduction',
+  ],
 ]
 const special: Record<string, string[]> = {
+  heart: [
+    'OpenStax · Cardiac cycle',
+    'https://openstax.org/books/anatomy-and-physiology-2e/pages/19-3-cardiac-cycle',
+  ],
+  lungs: ['NCBI · Lung dead space', 'https://www.ncbi.nlm.nih.gov/books/NBK482501/'],
+  vessels: ['NCBI · Peripheral vascular resistance', 'https://www.ncbi.nlm.nih.gov/books/NBK538308/'],
+  oxygen: [
+    'Dash & Bassingthwaighte · Oxygen saturation',
+    'https://www.imagwiki.nibib.nih.gov/sites/default/files/Dash2010_4_0.pdf#page=2',
+  ],
+  neuron: [
+    'NCBI · Myelination and conduction velocity',
+    'https://www.ncbi.nlm.nih.gov/sites/books/NBK10921/',
+  ],
+  reflex: ['NCBI · Spinal stretch reflex', 'https://www.ncbi.nlm.nih.gov/sites/books/NBK551629/'],
+  vision: ['OpenStax · The eye', 'https://openstax.org/books/university-physics-volume-3/pages/2-5-the-eye'],
+  hearing: ['NIDCD · How do we hear?', 'https://www.nidcd.nih.gov/health/how-do-we-hear'],
+  muscle: [
+    'OpenStax · Forces and torques in muscles and joints',
+    'https://openstax.org/books/college-physics/pages/9-6-forces-and-torques-in-muscles-and-joints',
+  ],
+  kidneys: [
+    'NIDDK · How kidneys work',
+    'https://www.niddk.nih.gov/health-information/kidney-disease/kidneys-how-they-work',
+  ],
+  'heat-balance': [
+    'Physiological Reviews · Human temperature regulation',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC9394784/',
+  ],
+  sleep: ['Daily rhythms of the sleep-wake cycle', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3375033/'],
   normal: [
     'University of York · The normal distribution',
     'https://www.york.ac.uk/depts/maths/histstat/normal_history.htm',
