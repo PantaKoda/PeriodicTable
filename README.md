@@ -14,6 +14,25 @@ The compact inspector draws electron shells from the stored electron configurati
 
 **Discovery & history** in More details gives each element a short story in all three languages and links to the sources. Dates can refer to first observations, isolation or confirmation. Ranges cover discoveries that unfolded in stages. For elements known in antiquity the stories describe early uses or later scientific milestones.
 
+## Explore
+
+The compass opens four more views of the same searchable table.
+
+- **Temperature** shows the phases at 1 atm from 0 to 6500 K. Drag the slider, enter an exact value, or use the arrow keys for 1 K steps (Shift for 100 K). The model uses tabulated transitions, including sublimation and helium’s low-pressure behavior. At a transition it displays the hotter phase. It omits plasma, mixed phases and pressure changes. Gray indicates missing measurements.
+- **Abundance** compares approximate mass fractions in the [universe](https://periodictable.com/Properties/A/UniverseAbundance.html), [crust](https://periodictable.com/Properties/A/CrustAbundance.html), [seawater](https://periodictable.com/Properties/A/OceanAbundance.html) and [human body](https://periodictable.com/Properties/A/HumanAbundance.html). Rounded estimates may sum to slightly more or less than 100%. A missing estimate does not establish absence.
+- **Everyday objects** highlights selected components of a smartphone, car, rose gold ring and rechargeable battery. Tap an element to find its role in the product. Actual compositions vary.
+- **Name origins** groups English element names by one representative root. See each element’s Royal Society of Chemistry link for its naming story.
+
+Explore also offers three-way comparison, a five-round quiz, a daily element, records, and a photo gallery. Each quiz round starts at five points. Each extra clue costs one point. More details links directly to the selected element’s atom model, comparison and available photos and decay paths.
+
+Drag the **3D atom** or use arrow keys to rotate it. Shells represent electron counts, with illustrative spacing and orientation. The orbital examples plot the magnitude of real spherical harmonics with opposite signs in different colors. These are angular shapes, independent of the selected atom’s actual orbital occupancy.
+
+**Radioactive decay** follows one randomly timed atom along a selected common path. Playback rescales time at each step. The branches and half-lives come from [Kondev et al., NUBASE2020](https://doi.org/10.1088/1674-1137/abddae). The player omits alternative branches and short-lived excited states except for Pa-234m.
+
+### Photographs
+
+The locally hosted gallery uses resized WebP copies. The photographer or contributing institution, original file page and license for each sample appear in the gallery and in [samples.ts](src/data/samples.ts). The individual images retain their listed licenses, including the same license for resized CC BY-SA images. The [Periodic Table JSON project](https://github.com/Bowserinator/Periodic-Table-JSON) helped locate source images on Wikimedia Commons and Images of Chemical Elements. The daily feature rotates through elements with available photographs according to the visitor’s local calendar.
+
 ## Local development
 
 Requires Node.js 22 or later.
@@ -29,6 +48,7 @@ Open `http://localhost:4321`.
 
 ```bash
 npm run check
+npm test
 npm run build
 ```
 
