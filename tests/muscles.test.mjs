@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {
   anatomy,
   areas,
+  backRegion,
+  backParts,
   change,
   motions,
   parts,
@@ -17,8 +19,8 @@ import { AtlasView } from '../src/numerica/muscleView.ts'
 const get = (id) => motions.find((m) => m.id === id)
 test('every selectable muscle has geometry, a modeled action and at least one motion', () => {
   assert.equal(parts.length, 103)
-  assert.equal(new Set(motions.map((m) => m.id)).size, 65)
-  assert.equal(motions.length, 65)
+  assert.equal(new Set(motions.map((m) => m.id)).size, 71)
+  assert.equal(motions.length, 71)
   const neutral = body(get('curl'), 0)
   for (const p of parts) {
     assert.ok(areas[anatomy[p].area])
@@ -49,6 +51,28 @@ test('every selectable muscle has geometry, a modeled action and at least one mo
       }
     }
   }
+})
+test('every back muscle has a rear demonstration that changes the length of its 3D fibers', () => {
+  const demos = motions.filter((m) => m.region === backRegion)
+  assert.equal(demos.length, 12)
+  assert.deepEqual(new Set(demos.map((m) => m.main)), backParts)
+  for (const m of demos) {
+    assert.ok(m.view >= 120 && m.view <= 240, m.id)
+    for (const side of [1, -1]) {
+      const length = (t) =>
+        body(m, t)
+          .filter((sh) => sh.side === side && sh.kind === m.main)
+          .flatMap(({ rings }) => rings.slice(1).map(([v], i) => Math.hypot(...diff(v, rings[i][0]))))
+          .reduce((sum, distance) => sum + distance, 0)
+      const start = length(0)
+      const end = length(1)
+      assert.ok(Math.abs(start - end) > 0.01 * start, m.id)
+      assert.equal(Math.sign(start - end), Math.sign(change(m, m.main, side)), m.id)
+    }
+  }
+  const bend = get('back-side')
+  assert.ok(change(bend, 'ql', 1) > 0 && change(bend, 'ql', -1) < 0)
+  for (const part of backParts) assert.equal(change(get('curl'), part), 0)
 })
 test('opposing muscle groups and side-specific movements have the expected signs', () => {
   const pair = (id, short, long) => {
@@ -119,6 +143,12 @@ test('the software renderer exposes a pickable muscle on both sides and through 
   for (const m of motions) {
     assert.ok(view.draw(m, 0.72, m.view, m.main, 1, 1, false), m.id)
     assert.equal(view.hit(...pin)?.part, m.main, m.id)
+    if (m.region === backRegion) {
+      for (const t of [0, 0.5, 1]) {
+        assert.ok(view.draw(m, t, m.view, m.main, 1, 2, false), m.id)
+        assert.equal(view.hit(...pin)?.part, m.main, m.id)
+      }
+    }
   }
   for (const part of parts) {
     const m = motions.find((m) => Math.abs(change(m, part)) > 0.025)

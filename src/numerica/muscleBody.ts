@@ -102,7 +102,12 @@ export function body(motion: Motion, t: number) {
       .z(tilt * s)
       .x(-neck)
       .y(turn * s)
-    const shoulder = chest.at(19, -28 - shrug, reach)
+    // The shoulder blades slide around the ribs during a reach or row.
+    // Carry the shoulders and muscle attachments with them, including the
+    // outward swing of the lower tip when the arms go overhead.
+    const lift = Math.max(0, Math.max(arm, spread) - 45) * 0.32
+    const scap = chest.at(10 + reach * 0.8, -24 - shrug, -8 + reach * 0.4).z(-lift)
+    const shoulder = chest.at(19 + reach * 0.46, -28 - shrug, reach)
     // Arm elevation is resolved in the scapular plane first, then the
     // elbow and forearm rotate around local axes carried by the humerus.
     const upper = shoulder.y(-sweep).z(-spread).x(arm).y(rotate)
@@ -325,15 +330,22 @@ export function body(motion: Motion, t: number) {
         1.25,
       )
     }
-    muscle('levator', chest.i, head.p(4, -5, -2), chest.p(6, -31, -4.2), shoulder.p(-10, 1, -7), 2.1, 1.5)
-    const scap = chest.at(10 + reach * 0.56, -24 - shrug, -8 + reach * 0.42)
+    muscle(
+      'levator',
+      chest.i,
+      head.p(4, -5, -2),
+      chest.p(6, -31 - shrug * 0.5, -4.2),
+      scap.p(-2, -3, 1),
+      2.1,
+      1.5,
+    )
     for (let i = 0; i < 4; i++) {
       const u = i / 3
       muscle(
         'trapU',
         chest.j,
         head.p(1, -6 + u * 5, -6),
-        mix(chest.p(5, -32, -5.3), chest.p(7, -24, -10), u),
+        mix(chest.p(5, -32 - shrug * 0.55, -5.3), chest.p(7 + reach * 0.32, -24 - shrug * 0.55, -10), u),
         shoulder.p(-1 - 6 * u, -2 + 5 * u, -2 - 4 * u),
         2.15,
         1.65,
@@ -342,7 +354,7 @@ export function body(motion: Motion, t: number) {
         'trapM',
         chest.j,
         chest.p(0.2, -27 + u * 11, -9.6),
-        chest.p(6, -25 + u * 6 - shrug * 0.6, -10.65),
+        chest.p(7 + reach * 0.42, -25 + u * 6 - shrug * 0.6 - lift * 0.05, -10.65 + reach * 0.17),
         scap.p(6, 1 + u * 2, 2),
         1.8,
         1.3,
@@ -351,7 +363,7 @@ export function body(motion: Motion, t: number) {
         'trapL',
         chest.i,
         chest.p(0.2, -15 + u * 15, -9.7),
-        chest.p(5.6, -16 + u * 6, -10.4),
+        chest.p(5.6 + reach * 0.4, -16 + u * 6 - shrug * 0.5, -10.4 + reach * 0.12),
         scap.p(3, 2, 1),
         2.2,
         1.35,
@@ -360,14 +372,30 @@ export function body(motion: Motion, t: number) {
         'lats',
         chest.i,
         waist.p(1 + u * 11, -10 + u * 7, -8),
-        chest.p(8 + u * 7, -7 - u * 2, -9.8 + u * 3.3),
+        chest.p(8 + u * 7 + lift * 0.065, -7 - u * 2 - lift * 0.15 - shrug * 0.5, -9.8 + u * 3.3),
         upper.p(-2.8, 8, 1.5),
         3.25,
         1.67,
       )
     }
-    muscle('rhomboid', chest.j, chest.p(1, -22, -9), chest.p(5, -19, -9.3), scap.p(-2, 9, -1), 4.6, 1.6)
-    muscle('rhomboidS', chest.j, chest.p(1, -27, -8), chest.p(5, -25, -9.3), scap.p(-2, 1, 0), 1.65, 1.3)
+    muscle(
+      'rhomboid',
+      chest.j,
+      chest.p(1, -22, -9),
+      chest.p(5 + reach * 0.4, -19 - shrug * 0.5, -9.3),
+      scap.p(-2, 9, -1),
+      4.6,
+      1.6,
+    )
+    muscle(
+      'rhomboidS',
+      chest.j,
+      chest.p(1, -27, -8),
+      chest.p(5 + reach * 0.4, -25 - shrug * 0.5, -9.3),
+      scap.p(-2, 1, 0),
+      1.65,
+      1.3,
+    )
     for (const [i, id] of (['spinalis', 'longissimus', 'iliocostalis'] as const).entries()) {
       muscle(
         id,
