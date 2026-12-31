@@ -15,6 +15,7 @@ import {
   type Motion,
 } from './muscleData.ts'
 import { AtlasView } from './muscleView.ts'
+import { cellTitle } from './cellData'
 import {
   actionsFor,
   atlasTitle,
@@ -192,6 +193,7 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
       </section>
     </div>
   </div>
+  <a class="push" style="margin-top:24px" href="#cells?part=fiber">${tr(cellTitle)} · ${tr('Muscle fiber|Muskelfiber|Μυϊκή ίνα')} ${icon('open')}</a>
   <details class="ma-panel ma-explain"><summary>${tr('How to read the model & sources|Så läser du modellen och källorna|Ερμηνεία του μοντέλου και πηγές')}</summary>
     <p>${tr('The colors compare the current pose with the start, even on the way back. Gold means shorter and blue means longer. A thin ring marks your selection. Use the side switch to compare the two sides of the body.|Färgen jämför läget med starten även på vägen tillbaka. Guld betyder kortare och blått längre. En ring markerar ditt val. Byt sida för att jämföra kroppshalvorna.|Τα χρώματα συγκρίνουν τη στάση με την αρχή, ακόμη και στην επιστροφή. Το χρυσό σημαίνει πιο κοντός και το μπλε πιο μακρύς. Ο κύκλος δείχνει την επιλογή σου. Άλλαξε πλευρά για σύγκριση.')}</p>
     <p>${tr('This teaching model combines joint motion with each muscle’s main actions. For muscles spanning several joints, those effects may add or oppose each other. Shapes, tendon paths and changes in length are schematic. The percentage tracks movement progress only. A muscle can produce force while getting longer. These colors cannot tell you activation, tension or a safe range of motion.|Modellen kombinerar ledrörelser med musklernas viktigaste funktioner. För muskler som korsar flera leder kan effekterna förstärka eller motverka varandra. Form, senor och längdändring är schematiska. Procenttalet visar hur långt rörelsen har kommit. En muskel kan utveckla kraft när den förlängs. Färgerna visar inte aktivering, spänning eller säkert rörelseomfång.|Το μοντέλο συνδυάζει τις κινήσεις των αρθρώσεων με τις κύριες δράσεις κάθε μυός. Οι επιδράσεις πολλών αρθρώσεων μπορεί να αθροίζονται ή να αντιτίθενται. Τα σχήματα, οι τένοντες και οι μεταβολές μήκους είναι σχηματικά. Το ποσοστό αφορά μόνο την πρόοδο της κίνησης. Ένας μυς μπορεί να παράγει δύναμη ενώ μακραίνει. Τα χρώματα δεν μετρούν ενεργοποίηση, τάση ή ασφαλές εύρος κίνησης.')}</p>
