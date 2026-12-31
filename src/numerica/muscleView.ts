@@ -1,5 +1,5 @@
 import { body, type Vec, scale, unit, cross, diff, plus, mix } from './muscleBody.ts'
-import { type Part, type Motion, parts, anatomy } from './muscleData.ts'
+import { type Part, type Motion, parts, anatomy, backParts } from './muscleData.ts'
 
 type RGB = [number, number, number]
 const idle: RGB = [195, 93, 105],
@@ -99,7 +99,7 @@ export class AtlasView {
       }
     }
   }
-  private framing?: { motion: Motion; angle: number; origin: Vec; mag: number }
+  private framing?: { motion: Motion; angle: number; target: string; origin: Vec; mag: number }
   draw(m: Motion, t: number, angle: number, selected: Part, side: number, zoom: number, solo: boolean) {
     const shapes = body(m, t)
     const focus = shapes.filter((sh) => sh.kind === selected && sh.side === side)
@@ -118,10 +118,14 @@ export class AtlasView {
     ]
     const points = focus.flatMap((sh) => sh.rings.map(([v]) => v))
     const center = scale(points.reduce(plus, [0, 0, 0] as Vec), 1 / points.length)
-    const length = Math.max(...points.map((v) => Math.hypot(...diff(v, center)))) * 2
-    // Use one camera for the whole motion. In particular, keep the hands in
-    // frame at the midpoint of the arm arc, even on a narrow portrait screen.
-    if (zoom === 1 && (this.framing?.motion !== m || this.framing.angle !== angle)) {
+    // Keep both sides of the back in view at a constant scale. Following the
+    // changing length of a single muscle can visually cancel its shortening.
+    const fixed = zoom === 1 || backParts.has(selected)
+    const target = zoom === 1 ? 'body' : zoom === 2 ? 'torso' : selected + side
+    if (
+      fixed &&
+      (this.framing?.motion !== m || this.framing.angle !== angle || this.framing.target !== target)
+    ) {
       let left = Infinity,
         right = -Infinity,
         top = Infinity,
@@ -129,7 +133,9 @@ export class AtlasView {
       const samples = m.id === 'triceps-pair' ? [0, 0.25, 0.5, 0.75, 1] : [0, 0.5, 1]
       for (const phase of samples)
         for (const shape of body(m, phase)) {
-          if (codes[shape.kind]) continue
+          if (zoom === 1 && codes[shape.kind]) continue
+          if (zoom === 2 && !backParts.has(shape.kind as Part)) continue
+          if (zoom === 3 && (shape.kind !== selected || shape.side !== side)) continue
           for (const [p, a, b] of shape.rings) {
             const [x, y] = view(p),
               r = Math.max(a, b)
@@ -142,13 +148,15 @@ export class AtlasView {
       this.framing = {
         motion: m,
         angle,
+        target,
         origin: [(left + right) / 2, (top + bottom) / 2, 0],
         mag: Math.min(h / (bottom - top + 14), w / (right - left + 14)),
       }
     }
-    const close = Math.min(h / Math.max(34, length * 1.72), w / Math.max(34, length * 1.72))
-    const mag = zoom === 1 ? this.framing!.mag : close * (zoom === 2 ? 1 : 1.55)
-    const origin = zoom === 1 ? this.framing!.origin : view(center)
+    const length = Math.max(...points.map((v) => Math.hypot(...diff(v, center)))) * 2
+    const close = Math.min(h, w) / Math.max(34, length * 1.72)
+    const mag = fixed ? this.framing!.mag : close * (zoom === 2 ? 1 : 1.55)
+    const origin = fixed ? this.framing!.origin : view(center)
     const project = (v: Vec): Vec => {
       const a = view(v)
       return [(a[0] - origin[0]) * mag + w * 0.5, (a[1] - origin[1]) * mag + h * 0.49, a[2]]

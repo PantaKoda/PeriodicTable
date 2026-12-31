@@ -2,6 +2,9 @@ import { $, tr, icon, names, reduced } from './ui'
 import {
   anatomy,
   areas,
+  backParts,
+  backRegion,
+  comparisonRegion,
   motions,
   regions,
   parts,
@@ -40,6 +43,13 @@ const stateClass = (v: number) => (Math.abs(v) < 0.025 ? 'still' : v > 0 ? 'shor
 const statusWord = (v: number) => tr(Math.abs(v) < 0.025 ? neutral : v > 0 ? shorter : longer)
 const validPart = (s: string | null): s is Part => !!s && Object.hasOwn(anatomy, s)
 const directory = parts.map((p) => normalize([anatomy[p].name, areas[anatomy[p].area], aliases(p)].join(' ')))
+const backMoves = motions.filter((m) => m.region === backRegion)
+const backShortcuts = [
+  ['pinch', 'Upper back|Övre rygg|Άνω πλάτη'],
+  ['pull', 'Lats|Breda ryggen|Πλατύς ραχιαίος'],
+  ['back-side', 'Lower back|Ländrygg|Μέση'],
+]
+const defaultZoom = (m: Motion) => (m.region === backRegion ? 2 : 1)
 const key = (style: string, label: string) => `<span class="ma-key ${style}"><i></i>${tr(label)}</span>`
 
 export function musclePromo() {
@@ -72,7 +82,7 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
   let side = q.get('side') === '-1' ? -1 : 1
   let progress = q.has('pose') ? Math.max(0, Math.min(1, Number(q.get('pose')) / 100 || 0)) : 0.7
   let angle = q.has('view') ? Number(q.get('view')) % 360 || 0 : motion.view
-  let zoom = [1, 2, 3].find((v) => v === Number(q.get('zoom'))) ?? 1
+  let zoom = [1, 2, 3].find((v) => v === Number(q.get('zoom'))) ?? defaultZoom(motion)
   let isolate = q.get('solo') === '1'
   let running = !reduced() && !q.has('pose'),
     speed = 1,
@@ -123,7 +133,11 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
          <button id="ma-plus" aria-label="${tr('Zoom in|Zooma in|Μεγέθυνση')}">+</button>
          <button id="ma-minus" aria-label="${tr('Zoom out|Zooma ut|Σμίκρυνση')}">−</button>
         </div></div>
-        <p>${rotateHint}</p>
+        <p id="ma-hint">${rotateHint}</p>
+        <div id="ma-back" role="group" aria-label="${tr(regions[backRegion])}" hidden>
+          ${backShortcuts.map(([id, label]) => `<button data-demo="${id}" aria-label="${tr(names.play)} · ${tr(label)}">${icon('play')}${tr(label)}</button>`).join('')}
+        </div>
+        <button id="ma-demo" hidden>${icon('play')}<span></span></button>
         <button id="ma-callout" aria-label="${tr(chosenWord)}"><span></span><strong></strong></button>
       </div>
       <div class="ma-play">
@@ -159,8 +173,8 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
        <label class="ma-try">${tr('Try this muscle in|Prova muskeln i|Δοκίμασε τον μυ σε')}<select id="ma-other"></select></label>
       </section>
       <section class="ma-panel ma-pair">
-       <h2>${tr(regions[6])}</h2>
-       <select id="ma-compare" aria-label="${tr(regions[6])}">
+       <h2>${tr(regions[comparisonRegion])}</h2>
+       <select id="ma-compare" aria-label="${tr(regions[comparisonRegion])}">
          <option value="">${tr('Pick a comparison|Välj jämförelse|Διάλεξε σύγκριση')}</option>
          ${motions
            .filter((m) => adjust[m.id])
@@ -209,6 +223,8 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
   const find = $<HTMLInputElement>('ma-search')
   const area = $<HTMLSelectElement>('ma-filter')
   const solo = $('ma-solo')
+  const demo = $('ma-demo')
+  const shortcuts = $('ma-back')
   let view: AtlasView
   let dirty = true,
     phase = Math.acos(1 - 2 * progress),
@@ -228,8 +244,9 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     $('ma-play').innerHTML = icon(key)
     $('ma-play').setAttribute('aria-label', tr(names[key]))
   }
-  function pause() {
-    running = false
+  function playback(play: boolean) {
+    running = play
+    stamp = performance.now()
     playButton()
   }
   function paint() {
@@ -270,7 +287,7 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
   }
   function animate(now: number) {
     const elapsed = Math.min(80, now - stamp)
-    if (running && elapsed >= 32 && (showMini || canvas.getBoundingClientRect().bottom > 0)) {
+    if (running && !dialog.open && elapsed >= 32 && (showMini || canvas.getBoundingClientRect().bottom > 0)) {
       phase = (phase + (elapsed * speed * Math.PI) / 2850) % (2 * Math.PI)
       progress = (1 - Math.cos(phase)) * 0.5
       dirty = true
@@ -280,6 +297,9 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     raf = requestAnimationFrame(animate)
   }
   function viewSettings() {
+    const showBack = Math.cos((angle * Math.PI) / 180) <= -0.5
+    shortcuts.hidden = !showBack || !demo.hidden
+    $('ma-hint').hidden = !shortcuts.hidden || !demo.hidden
     $<HTMLButtonElement>('ma-plus').disabled = zoom === 3
     $<HTMLButtonElement>('ma-minus').disabled = zoom === 1
     solo.setAttribute('aria-pressed', String(isolate))
@@ -307,7 +327,7 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     controls.forEach(({ axis }, i) => {
       const input = $<HTMLInputElement>('ma-slider-' + i)
       input.oninput = () => {
-        pause()
+        playback(false)
         progress = 1
         phase = Math.PI
         motion = { ...motion, to: { ...motion.to, [axis]: Number(input.value) } }
@@ -332,10 +352,17 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
       tr('Switch side|Byt sida|Αλλαγή πλευράς') + ' · ' + sideWord(side),
     )
     $('ma-functions').textContent = actionsFor(part).join(' · ')
+    // Keep the current movement on inspection, but make an example for
+    // an unaffected back muscle immediately playable beside the figure.
+    const example = Math.abs(effect(motion, part)) < 0.025 && backMoves.find((m) => m.main === part)
+    demo.hidden = !example
+    if (example) {
+      demo.dataset.demo = example.id
+      demo.querySelector('span')!.textContent = tr(names.play) + ' · ' + tr(example.name)
+    }
     canvas.setAttribute('aria-label', tr(motion.name) + ' · ' + nameOf(part) + ' · ' + rotateHint)
     const choices = motions.map((m) => (m.id === motion.id ? motion : m))
-    const group = (positive: boolean) =>
-      choices.filter((m) => effect(m, part) * (positive ? 1 : -1) >= 0.025)
+    const group = (positive: boolean) => choices.filter((m) => effect(m, part) * (positive ? 1 : -1) >= 0.025)
     other.innerHTML =
       `<option value="">${tr('Choose a movement|Välj rörelse|Επίλεξε κίνηση')}</option>` +
       [true, false]
@@ -365,18 +392,20 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     viewSettings()
   }
   function bringBack() {
-    if (canvas.getBoundingClientRect().bottom < 100)
-      $('ma-motion').closest('.ma-stage')!.scrollIntoView({ block: 'start' })
+    const stage = preset.closest('.ma-stage')!
+    if (canvas.getBoundingClientRect().bottom < 100) stage.scrollIntoView({ block: 'start' })
+    else if (!shortcuts.hidden && stage.getBoundingClientRect().height <= window.innerHeight)
+      stage.scrollIntoView({ block: 'nearest' })
   }
   function setMotion(m: Motion, keep = false, scroll = true) {
     motion = m
     if (!keep) {
       part = m.main
       side = 1
-      zoom = 1
+      zoom = defaultZoom(m)
       isolate = false
     }
-    angle = (keep ? anatomy[part].view : m.view) * side
+    angle = (keep && m.main !== part ? anatomy[part].view : m.view) * side
     progress = 0.72
     phase = Math.acos(1 - 2 * progress)
     adjustments()
@@ -387,7 +416,9 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     part = p
     if (focus) {
       side = 1
-      if (Math.abs(effect(motion, part)) < 0.025) {
+      const backExample = backMoves.find((m) => m.main === part)
+      if (backExample && motion.main !== part) motion = backExample
+      else if (Math.abs(effect(motion, part)) < 0.025) {
         const best =
           motions
             .filter((m) => m.region > 0 && Math.abs(effect(m, part)) >= 0.025)
@@ -395,7 +426,7 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
           motions.find((m) => effect(m, part) !== 0)
         if (best) motion = best
       }
-      angle = anatomy[part].view
+      angle = motion.main === part && backParts.has(part) ? motion.view : anatomy[part].view
       zoom = 2
       isolate = true
       adjustments()
@@ -427,13 +458,19 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
   }
   $('ma-callout').onclick = () =>
     document.querySelector('.ma-info .ma-panel')!.scrollIntoView({ block: 'nearest' })
-  $('ma-play').onclick = () => {
-    running = !running
-    stamp = performance.now()
-    playButton()
+  function playBackMove(e: MouseEvent) {
+    const id = (e.target as Element).closest('button')?.dataset.demo
+    const next = backMoves.find((m) => m.id === id)
+    if (!next) return
+    zoom = defaultZoom(next)
+    setMotion(next, e.currentTarget === demo)
+    progress = phase = 0
+    playback(true)
   }
+  shortcuts.onclick = demo.onclick = playBackMove
+  $('ma-play').onclick = () => playback(!running)
   $('ma-reset').onclick = () => {
-    pause()
+    playback(false)
     choose(motion.id)
     phase = 0
     progress = 0
@@ -444,7 +481,7 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     speed = Number($<HTMLSelectElement>('ma-rate').value)
   }
   scrub.oninput = () => {
-    pause()
+    playback(false)
     progress = Number(scrub.value) / 100
     phase = Math.acos(1 - 2 * progress)
     dirty = true
@@ -473,6 +510,7 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
       (b.onclick = () => {
         angle = side * Number(b.dataset.angle)
         viewSettings()
+        if (!shortcuts.hidden) bringBack()
       }),
   )
   $('ma-groups').onclick = (e) => {
@@ -525,7 +563,11 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     }
   }
   function filter() {
-    const words = normalize(find.value).trim().split(/\s+/)
+    const phrase = normalize(find.value).trim().replace(/\s+/g, ' ')
+    // Keep family names together so "lower back" doesn't match "lower
+    // trapezius" simply because the latter belongs to the back region.
+    const family = phrase.includes(' ') && parts.some((p) => normalize(aliases(p)).includes(phrase))
+    const words = family ? [phrase] : phrase.split(' ')
     const match = parts.filter(
       (p, i) =>
         (area.value === '-1' || anatomy[p].area === Number(area.value)) &&
@@ -541,7 +583,6 @@ export function muscleAtlas(app: HTMLElement, q: URLSearchParams) {
     $('ma-results').scrollTop = 0
   }
   const open = () => {
-    pause()
     find.value = ''
     area.value = '-1'
     filter()

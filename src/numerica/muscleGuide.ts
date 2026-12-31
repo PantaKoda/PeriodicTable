@@ -111,6 +111,9 @@ const families: [Part[], string][] = [
   ],
   [['psoas', 'iliacus'], 'iliopsoas hip flexors höftböjare λαγονοψοΐτης'],
   [['trapU', 'trapM', 'trapL'], 'traps trapezius'],
+  [['trapU', 'trapM', 'trapL', 'rhomboid', 'rhomboidS'], 'upper back övre rygg άνω πλάτη'],
+  [['rhomboid', 'rhomboidS'], 'rhomboids rombmuskler ρομβοειδείς'],
+  [['spinalis', 'iliocostalis', 'longissimus', 'multifidus', 'ql'], 'lower back lumbar ländrygg μέση'],
   [['lats'], 'lats breda ryggmuskeln πλατύς ραχιαίος'],
 ]
 export const aliases = (id: Part) =>

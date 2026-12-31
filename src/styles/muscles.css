@@ -200,6 +200,34 @@
   font-size: 0.92rem;
   line-height: 1.22;
 }
+#ma-back,
+#ma-demo {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 8px 12px 0;
+}
+#ma-back button,
+#ma-demo {
+  padding: 6px 12px;
+  gap: 5px;
+  min-height: 39px;
+  color: #ffe58b;
+  border-color: #b6a469;
+}
+#ma-demo {
+  width: calc(100% - 24px);
+  background: var(--yellow);
+  color: var(--ink);
+}
+#ma-back svg {
+  width: 14px;
+}
+#ma-back button:hover,
+#ma-back button:focus-visible {
+  color: var(--ink);
+  background: var(--yellow);
+}
 #ma-callout {
   display: flex;
   justify-content: center;
@@ -589,6 +617,16 @@ body:has(#ma-dialog[open]) {
   }
   .ma-view button {
     font-size: 0.88rem;
+  }
+  #ma-back {
+    gap: 4px;
+    margin-inline: 5px;
+  }
+  #ma-back button {
+    font-size: 0.82rem;
+    padding-inline: 5px;
+    gap: 2px;
+    flex: 1 1 auto;
   }
   .ma-zooms {
     right: 7px;
