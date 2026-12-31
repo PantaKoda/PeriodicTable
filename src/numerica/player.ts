@@ -3,6 +3,7 @@ import { accents, subjects, clamp, random, fmt, type Lab, type Reading } from '.
 import { catalog, atlas, related, reference, sourceFor } from './catalog'
 import { biologyGroup } from './biology'
 import { atlasTitle } from './muscleGuide'
+import { cellTitle } from './cellData'
 
 const tabLabels = [
   'Theory|Teori|Θεωρία',
@@ -126,7 +127,7 @@ export function experiment(app: HTMLElement, item: Lab, query: URLSearchParams) 
    <section class="notebook"><nav>${tabLabels.map((s, i) => `<button data-tab="${i}">${tr(s)}</button>`).join('')}</nav>
     <div id="lesson"></div>
    </section>
-   <section class="related"><h2>${tr(moreLabel)}</h2>${group === biologyGroup ? `<a href="#muscles"><i style="background:${accents[biologyGroup]}"></i>${tr(atlasTitle)} ${icon('open')}</a>` : ''}${related(
+   <section class="related"><h2>${tr(moreLabel)}</h2>${group === biologyGroup ? `<a href="#cells"><i style="background:#6fdfc5"></i>${tr(cellTitle)} ${icon('open')}</a><a href="#muscles"><i style="background:${accents[biologyGroup]}"></i>${tr(atlasTitle)} ${icon('open')}</a>` : ''}${related(
      item,
    )
      .map(

@@ -35,7 +35,9 @@ The locally hosted gallery uses resized WebP copies. The photographer or contrib
 
 ## Numerica
 
-Open **Explore → Numerica** or visit `/numerica/`. It runs locally in the browser and shares the table’s English, Swedish and Greek preference. Search the 100 experiments and the muscle atlas, or filter by human biology, computational math, probability, statistics, physics, numerical methods, chaos and complexity, or the 18 distributions in the atlas.
+Open **Explore → Numerica** or visit `/numerica/`. It runs locally in the browser and shares the table’s English, Swedish and Greek preference. Search the 100 experiments and the two biology guides, or filter by human biology, computational math, probability, statistics, physics, numerical methods, chaos and complexity, or the 18 distributions in the atlas.
+
+**Cells & molecules** at `/numerica/#cells` explores 54 entries in eight illustrated topics. Tap a number, a drawing or a name to find out what a part is made of, what it does and how it relates to other parts. Use **123** to hide or restore the markers. Start at `/numerica/#cells?part=body` for the path from an arm to a muscle fiber, or `/numerica/#cells?part=mrna` for messenger RNA. **DNA → protein** animates six stages from transcription to an example of proteins moving a muscle. Pause or drag the timeline to examine a stage. The quiz asks one question per topic. Illustrations are schematic, with independent scales and a teaching clock. Each topic includes a reference.
 
 **Muscles in motion** at `/numerica/#muscles` pairs an articulated 3D figure with 71 movements and 103 selectable muscles or muscle sections. Drag horizontally or use the arrow keys to rotate the figure. Tap a muscle or find one by region, name or action. Switch sides, zoom, isolate a deep muscle and use the playback slider to compare the pose with the start. In the two-joint comparisons, adjust the final angles independently. For example, try `/numerica/#muscles?move=hamstrings&angles=70,0&pose=100` and increase the knee bend.
 
